@@ -615,10 +615,10 @@
   "floaterDir": "images",
   "floaterOpacity": 0.9,
   "floaters": [
-    { "src": "images/cat1.png", "size": 84 },
-    { "src": "images/cat2.png", "size": 84 },
-    { "src": "images/elphaba_hat.png", "size": 68 },
-    { "src": "images/glinda_wand.png", "size": 68 },
-    { "src": "images/wanda_crown.png", "size": 68 }
+    { "src": "cat1.png", "size": 400 },
+    { "src": "cat2.png", "size": 400 },
+    { "src": "elphaba_hat.png", "size": 400 },
+    { "src": "glinda_wand.png", "size": 400 },
+    { "src": "wanda_crown.png", "size": 400 }
   ]
 }

@@ -736,8 +736,6 @@
                 ]).map(function (f) {
                     return { src: f.src || '', size: Number(f.size) || 68, hidden: !!f.hidden };
                 });
-                state.floaterDir = state.floaterDir || 'images';
-                state.floaterOpacity = state.floaterOpacity !== undefined ? state.floaterOpacity : 0.9;
             }
 
             function rerender() {
@@ -860,31 +858,6 @@
                 return h('div', { class: 'card' }, [
                     field('Note', n.text, bind(n, 'text'), 3),
                     h('label', { class: 'remember' }, [cb, 'NSFW: blur for family-friendly viewers']),
-                    h('div', { class: 'actions' }, [
-                        moveBtn(list, i, -1),
-                        moveBtn(list, i, 1),
-                        h('button', { type: 'button', class: 'btn btn--danger', text: 'Delete', onclick: function () { removeItem(list, i); } })
-                    ])
-                ]);
-            }
-
-            function stickerCard(list, s, i) {
-                return h('div', { class: 'card' }, [
-                    h('div', { class: 'row' }, [
-                        field('Emoji', s.emoji, bind(s, 'emoji')),
-                        numField('Size (px)', s.size, bind(s, 'size'), 10)
-                    ]),
-                    h('div', { class: 'row' }, [
-                        field('Top (%, px, or empty)', s.top, bind(s, 'top')),
-                        field('Left (%, px, or empty)', s.left, bind(s, 'left'))
-                    ]),
-                    h('div', { class: 'row' }, [
-                        field('Bottom (%, px, or empty)', s.bottom, bind(s, 'bottom')),
-                        field('Right (%, px, or empty)', s.right, bind(s, 'right'))
-                    ]),
-                    h('div', { class: 'row' }, [
-                        numField('Rotation (deg)', s.rotate, bind(s, 'rotate'), -180)
-                    ]),
                     h('div', { class: 'actions' }, [
                         moveBtn(list, i, -1),
                         moveBtn(list, i, 1),
@@ -1107,19 +1080,6 @@
                     type: 'button', class: 'btn', text: '+ Add memory',
                     onclick: function () {
                         t.entries.push({ year: '', date: '', title: '', caption: '', image: '', alt: '' });
-                        markDirty();
-                        rerender();
-                    }
-                }));
-
-                /* Timeline Stickers (emoji-based, positioned) */
-                root.appendChild(h('h2', { text: 'Timeline Stickers (Emoji)' }));
-                root.appendChild(h('p', { class: 'hint', text: 'Emoji stickers positioned on the timeline. Use CSS values for top/left/bottom/right (%, px, or empty). Only one of top/bottom and one of left/right should be set per sticker.' }));
-                t.stickers.forEach(function (s, i) { root.appendChild(stickerCard(t.stickers, s, i)); });
-                root.appendChild(h('button', {
-                    type: 'button', class: 'btn', text: '+ Add sticker',
-                    onclick: function () {
-                        t.stickers.push({ emoji: '✨', top: '10%', left: '10%', size: 48, rotate: 0 });
                         markDirty();
                         rerender();
                     }
