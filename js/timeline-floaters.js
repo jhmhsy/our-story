@@ -1,26 +1,25 @@
 /* timeline-floaters.js - small decorative images that drift into #story as it scrolls into view,
    settle on free background space (never over cards, line, markers or stickers) and drift back out
-   when scrolled away. Runs after timeline.js. Optional config in SITE_CONTENT.timeline:
-   floaters: ['cat1.png', ...], floaterDir: 'images' */
+   when scrolled away. Runs after timeline.js. Optional config in SITE_CONTENT:
+   floaters: [{src, size}, ...], floaterDir: 'images', floaterOpacity: 0.9 */
 (function () {
     'use strict';
     var section = document.getElementById('story');
     var cfg = window.SITE_CONTENT && window.SITE_CONTENT.timeline;
+    var site = window.SITE_CONTENT || {};
     if (!section || !cfg || section.getAttribute('data-fl-built')) return;
     var root = section.querySelector('.tl');
     var list = section.querySelector('.tl__list');
     if (!root || !list) return;
 
     var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var site = window.SITE_CONTENT || {};
     var DEFAULTS = [
-        { src: 'cat1.png', size: 84 },
-        { src: 'cat2.png', size: 84 },
         { src: 'elphaba_hat.png', size: 68 },
         { src: 'glinda_wand.png', size: 68 },
         { src: 'wanda_crown.png', size: 68 }
     ];
     var DIR = String(site.floaterDir || cfg.floaterDir || 'images').replace(/\/$/, '') + '/';
+    // floaters can be at root level (site.floaters) or under timeline (cfg.floaters)
     var RAW = Array.isArray(site.floaters) ? site.floaters : (Array.isArray(cfg.floaters) ? cfg.floaters : DEFAULTS);
     var ITEMS = RAW.map(function (f) {
         if (typeof f === 'string') f = { src: f };
@@ -70,7 +69,13 @@
         var node = document.createElement('span');
         node.className = 'tl-floater';
         var img = document.createElement('img');
-        img.src = /^(data:|https?:|\/)/.test(it.src) || it.src.indexOf('/') > -1 ? it.src : DIR + it.src;
+        // If src already has a protocol, leading slash, or is a data URL, use as-is.
+        // Otherwise prepend the floaterDir. This handles both "cat.png" and "images/cat.png".
+        var src = it.src;
+        if (!/^(data:|https?:|\/)/.test(src) && src.indexOf('/') === -1) {
+            src = DIR + src;
+        }
+        img.src = src;
         img.alt = '';
         img.draggable = false;
         img.decoding = 'async';
@@ -100,7 +105,9 @@
     function layout() {
         var entries = list.children, n = entries.length;
         var lb = box(list), rb = box(root);
-        if (!n || !lb.r - lb.l || !lb.b - lb.t) return false;
+        // FIX: Operator precedence bug - !lb.r - lb.l was parsed as (!lb.r) - lb.l
+        // Correct check: list must have positive width and height
+        if (!n || lb.r <= lb.l || lb.b <= lb.t) return false;
 
         var avoid = [];
         Array.prototype.forEach.call(list.querySelectorAll('.tl-card'), function (c) { avoid.push(grow(box(c), 18, 18)); });
