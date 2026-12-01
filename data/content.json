@@ -611,5 +611,14 @@
   },
   "pinboard": {
     "photos": []
-  }
+  },
+  "floaterDir": "images",
+  "floaterOpacity": 0.9,
+  "floaters": [
+    { "src": "images/cat1.png", "size": 84 },
+    { "src": "images/cat2.png", "size": 84 },
+    { "src": "images/elphaba_hat.png", "size": 68 },
+    { "src": "images/glinda_wand.png", "size": 68 },
+    { "src": "images/wanda_crown.png", "size": 68 }
+  ]
 }

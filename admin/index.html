@@ -493,6 +493,32 @@
                     return path;
                 });
             }
+            /* Floaters keep transparency: scaled down, saved as PNG */
+            function stageFloater(file) {
+                return new Promise(function (resolve, reject) {
+                    var url = URL.createObjectURL(file);
+                    var img = new Image();
+                    img.onload = function () {
+                        var s = Math.min(1, 400 / Math.max(img.naturalWidth, img.naturalHeight));
+                        var c = document.createElement('canvas');
+                        c.width = Math.max(1, Math.round(img.naturalWidth * s));
+                        c.height = Math.max(1, Math.round(img.naturalHeight * s));
+                        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                        URL.revokeObjectURL(url);
+                        c.toBlob(function (b) {
+                            if (!b) { reject(new Error('Could not process ' + file.name)); return; }
+                            blobToB64(b).then(function (b64) {
+                                var dir = String(state.floaterDir || 'images').replace(/\/$/, '');
+                                var path = dir + '/floater-' + Date.now().toString(36) + '-' + (seq++) + '.png';
+                                pending[path] = { b64: b64, url: URL.createObjectURL(b), saved: false };
+                                resolve(path);
+                            }, reject);
+                        }, 'image/png');
+                    };
+                    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Could not read ' + file.name)); };
+                    img.src = url;
+                });
+            }
             function previewSrc(path) { return pending[path] ? pending[path].url : '../' + path; }
 
             /* ---------- Pinboard approval queue ----------
@@ -659,6 +685,7 @@
             function normalize() {
                 state.timeline = state.timeline || {};
                 state.timeline.entries = state.timeline.entries || [];
+                state.timeline.stickers = state.timeline.stickers || [];
                 state.gallery = state.gallery || {};
                 state.gallery.photos = state.gallery.photos || [];
                 state.pinboard = state.pinboard || {};
@@ -696,6 +723,21 @@
                 state.music.songs = (state.music.songs || []).map(function (s) {
                     return { title: s.title || '', artist: s.artist || '', cover: s.cover || '', audio: s.audio || '' };
                 });
+                // Timeline floaters (image-based, drifting)
+                state.floaters = state.floaters || [];
+                state.floaterDir = state.floaterDir || 'images';
+                state.floaterOpacity = state.floaterOpacity !== undefined ? state.floaterOpacity : 0.9;
+                state.floaters = (Array.isArray(state.floaters) ? state.floaters : [
+                    { src: 'cat1.png', size: 84 },
+                    { src: 'cat2.png', size: 84 },
+                    { src: 'elphaba_hat.png', size: 68 },
+                    { src: 'glinda_wand.png', size: 68 },
+                    { src: 'wanda_crown.png', size: 68 }
+                ]).map(function (f) {
+                    return { src: f.src || '', size: Number(f.size) || 68, hidden: !!f.hidden };
+                });
+                state.floaterDir = state.floaterDir || 'images';
+                state.floaterOpacity = state.floaterOpacity !== undefined ? state.floaterOpacity : 0.9;
             }
 
             function rerender() {
@@ -822,6 +864,61 @@
                         moveBtn(list, i, -1),
                         moveBtn(list, i, 1),
                         h('button', { type: 'button', class: 'btn btn--danger', text: 'Delete', onclick: function () { removeItem(list, i); } })
+                    ])
+                ]);
+            }
+
+            function stickerCard(list, s, i) {
+                return h('div', { class: 'card' }, [
+                    h('div', { class: 'row' }, [
+                        field('Emoji', s.emoji, bind(s, 'emoji')),
+                        numField('Size (px)', s.size, bind(s, 'size'), 10)
+                    ]),
+                    h('div', { class: 'row' }, [
+                        field('Top (%, px, or empty)', s.top, bind(s, 'top')),
+                        field('Left (%, px, or empty)', s.left, bind(s, 'left'))
+                    ]),
+                    h('div', { class: 'row' }, [
+                        field('Bottom (%, px, or empty)', s.bottom, bind(s, 'bottom')),
+                        field('Right (%, px, or empty)', s.right, bind(s, 'right'))
+                    ]),
+                    h('div', { class: 'row' }, [
+                        numField('Rotation (deg)', s.rotate, bind(s, 'rotate'), -180)
+                    ]),
+                    h('div', { class: 'actions' }, [
+                        moveBtn(list, i, -1),
+                        moveBtn(list, i, 1),
+                        h('button', { type: 'button', class: 'btn btn--danger', text: 'Delete', onclick: function () { removeItem(list, i); } })
+                    ])
+                ]);
+            }
+
+            function floaterCard(list, f, i) {
+                var dir = String(state.floaterDir || 'images').replace(/\/$/, '');
+                var preview = f.src
+                    ? h('img', { class: 'thumb', style: 'object-fit:contain', alt: '', src: previewSrc(dir + '/' + f.src) })
+                    : h('div', { class: 'thumb thumb--empty', text: 'No image' });
+                var cb = h('input', { type: 'checkbox' });
+                cb.checked = !!f.hidden;
+                cb.addEventListener('change', function () { f.hidden = cb.checked; markDirty(); });
+                return h('div', { class: 'card item' }, [
+                    h('div', null, [preview]),
+                    h('div', null, [
+                        field('Image filename (in ' + dir + '/)', f.src, bind(f, 'src')),
+                        numField('Size (px, 24-200)', f.size, bind(f, 'size'), 24),
+                        h('label', { class: 'remember' }, [cb, 'Hidden (keep in list, do not show)']),
+                        h('div', { class: 'actions' }, [
+                            moveBtn(list, i, -1),
+                            moveBtn(list, i, 1),
+                            fileButton('Replace image', false, function (files) {
+                                stageFloater(files[0]).then(function (path) {
+                                    f.src = path.split('/').pop();
+                                    markDirty();
+                                    rerender();
+                                }).catch(showError);
+                            }),
+                            h('button', { type: 'button', class: 'btn btn--danger', text: 'Delete', onclick: function () { removeItem(list, i); } })
+                        ])
                     ])
                 ]);
             }
@@ -997,6 +1094,7 @@
                         }).catch(showError);
                     }, 'video/*')
                 ]));
+                (state.videos || []).forEach(function (v, i) { root.appendChild(videoCard(state.videos, v, i)); });
 
                 /* Timeline */
                 root.appendChild(h('h2', { text: 'Timeline' }));
@@ -1009,6 +1107,19 @@
                     type: 'button', class: 'btn', text: '+ Add memory',
                     onclick: function () {
                         t.entries.push({ year: '', date: '', title: '', caption: '', image: '', alt: '' });
+                        markDirty();
+                        rerender();
+                    }
+                }));
+
+                /* Timeline Stickers (emoji-based, positioned) */
+                root.appendChild(h('h2', { text: 'Timeline Stickers (Emoji)' }));
+                root.appendChild(h('p', { class: 'hint', text: 'Emoji stickers positioned on the timeline. Use CSS values for top/left/bottom/right (%, px, or empty). Only one of top/bottom and one of left/right should be set per sticker.' }));
+                t.stickers.forEach(function (s, i) { root.appendChild(stickerCard(t.stickers, s, i)); });
+                root.appendChild(h('button', {
+                    type: 'button', class: 'btn', text: '+ Add sticker',
+                    onclick: function () {
+                        t.stickers.push({ emoji: '✨', top: '10%', left: '10%', size: 48, rotate: 0 });
                         markDirty();
                         rerender();
                     }
@@ -1033,7 +1144,26 @@
                 ]));
                 g.photos.forEach(function (p, i) { root.appendChild(photoCard(g.photos, p, i)); });
 
-                (state.videos || []).forEach(function (v, i) { root.appendChild(videoCard(state.videos, v, i)); });
+                /* Timeline Floaters (image-based, drifting) */
+                root.appendChild(h('h2', { text: 'Timeline Floaters (Images)' }));
+                root.appendChild(h('p', { class: 'hint', text: 'Small images that drift into the timeline background. Uploads are saved as transparent PNGs in the folder below.' }));
+                root.appendChild(h('div', { class: 'card' }, [
+                    field('Floater directory (relative to root)', state.floaterDir, bind(state, 'floaterDir')),
+                    numField('Opacity (0-1)', state.floaterOpacity, bind(state, 'floaterOpacity'), 0)
+                ]));
+                state.floaters.forEach(function (f, i) { root.appendChild(floaterCard(state.floaters, f, i)); });
+                root.appendChild(h('div', { class: 'actions' }, [
+                    fileButton('+ Add floater images', true, function (files) {
+                        Promise.all(files.map(stageFloater)).then(function (paths) {
+                            paths.slice().reverse().forEach(function (path) {
+                                state.floaters.unshift({ src: path.split('/').pop(), size: 68, hidden: false });
+                            });
+                            markDirty();
+                            rerender();
+                            setStatus(paths.length + ' floater image(s) added at the top. Set sizes, then save.');
+                        }).catch(showError);
+                    })
+                ]));
 
                 /* Pinboard */
                 var pb = state.pinboard;
@@ -1112,6 +1242,10 @@
                 state.gallery.photos.forEach(function (p) { if (p.src) used[p.src] = true; });
                 state.pinboard.photos.forEach(function (p) { if (p.src) used[p.src] = true; });
                 (state.videos || []).forEach(function (v) { if (v.src) used[v.src] = true; });
+                // Floater images (stored as filename only, prefixed with floaterDir at runtime)
+                (state.floaters || []).forEach(function (f) {
+                    if (f.src) used[(state.floaterDir || 'images') + '/' + f.src] = true;
+                });
                 return used;
             }
             function validate() {
