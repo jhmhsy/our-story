@@ -1,0 +1,84 @@
+/* cursor.css - heart cursor + click burst. Scoped to .hc, .hc-fx, .hc-ring and .hc-bit. */
+
+/* Native cursor is hidden only after a real mouse moves (class set by cursor.js), so touch devices are untouched */
+html.has-heart-cursor,
+html.has-heart-cursor * {
+  cursor: none !important;
+}
+
+.hc,
+.hc-fx {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 2147483647; /* above the password gate (1000) and jar modal (200) */
+}
+
+.hc {
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  will-change: transform;
+}
+.hc.is-visible {
+  opacity: 1;
+}
+
+.hc__heart {
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  width: 28px;
+  height: 28px;
+  transform-origin: 50% 50%;
+  transition: transform 0.15s ease;
+  filter: drop-shadow(0 2px 4px rgba(120, 20, 70, 0.45));
+}
+.hc__heart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hc.is-link .hc__heart {
+  transform: scale(1.3);
+}
+.hc.is-down .hc__heart {
+  transform: scale(0.78);
+}
+.hc.is-pulse .hc__heart {
+  animation: hc-pulse 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.4);
+}
+@keyframes hc-pulse {
+  0% {
+    transform: scale(0.78);
+  }
+  50% {
+    transform: scale(1.4);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Click burst pieces (animated with the Web Animations API in cursor.js) */
+.hc-ring {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  box-sizing: border-box;
+  border: 2px solid #ff7aa8;
+  border-radius: 50%;
+  opacity: 0;
+}
+.hc-bit {
+  position: absolute;
+  line-height: 1;
+  font-family: "Segoe UI Symbol", "Segoe UI", sans-serif;
+  text-shadow: 0 1px 2px rgba(120, 20, 70, 0.35);
+  opacity: 0;
+  will-change: transform, opacity;
+}
