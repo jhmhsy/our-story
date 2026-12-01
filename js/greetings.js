@@ -1,5 +1,10 @@
-/* greetings.js - Section 1 (#greetings): typewriter greeting (left) + rotating 3D ASCII bouquet
-   with bloom-in transition on first appearance (right). */
+/* greetings.js - Section 1 (#greetings): typewriter greeting (left) + rotating 3D ASCII bouquet (right).
+   Bouquet timeline (seconds):
+     0.0 - 2.9  green ASCII cluster coalesces into a bud outline, then dissolves into growth
+     1.5 - 5.0  stalk, stems, leaves and side branches grow: dense glowing green bouquet of closed buds
+     4.2 - 5.8  pink / magenta spreads from the upper buds downward
+     4.3 - 8.5  lily-like blooms open (layered petals), white accents on outer blooms
+     5.4 - 8.6  sparkle highlights fade in; bouquet fully formed */
 (function () {
     'use strict';
     var section = document.getElementById('greetings');
@@ -106,23 +111,20 @@
     }
 
     /* ================= 3D ASCII Bouquet ================= */
-    /* Palettes updated for WCAG AA contrast (4.5:1) against fixed near-black background
-       Background: linear-gradient(135deg, #0a0408 0%, #140a12 50%, #1a0a14 100%)
-       Darkest point: #0a0408 (rgb 10,4,8) - luminance ~0.0017
-       Minimum text luminance needed: (0.0017+0.05)*4.5 - 0.05 = 0.182
-       All palette colors must have luminance >= 0.182 */
+    /* Colours must keep WCAG AA contrast (4.5:1) against the fixed near-black background (#0a0408). */
     var CFG = {
         roses: 44,
         seed: 1402,
         spin: 0.45,
         pitch: 0.24,
-        duration: 14,
+        duration: 8.6,           // everything is fully formed at this time (seconds)
         palettes: [
-            ['#c95a7a', '#d46a8a', '#f06a7a'],   // Brighter rose → bright coral → brighter coral (all >= 0.182)
-            ['#c96a8a', '#e08ab0', '#f09ab8'],   // Brighter magenta → bright pink
-            ['#d48ab0', '#e8aac8', '#f8c0d8'],   // Light rose → lighter pink → very light pink
-            ['#b85a7a', '#d47aa8', '#e88ab8'],   // Rose → brighter rose → bright pink
-            ['#d49ab8', '#e8b8d0', '#ffe0ec']    // Light pink → lighter pink → very pale
+            ['#c95a7a', '#d46a8a', '#f06a7a'],   // rose -> coral
+            ['#c96a8a', '#e08ab0', '#f09ab8'],   // magenta -> pink
+            ['#d48ab0', '#e8aac8', '#f8c0d8'],   // light rose -> pale pink
+            ['#b85a7a', '#d47aa8', '#e88ab8'],   // rose -> bright pink
+            ['#d49ab8', '#e8b8d0', '#ffe0ec'],   // light pink -> very pale
+            ['#c85a9e', '#e07ab8', '#f59ad0']    // magenta -> orchid pink
         ]
     };
 
@@ -165,11 +167,13 @@
         var f = 1 + (rnd() - .5) * a;
         return [c[0]*f, c[1]*f, c[2]*f];
     };
-    /* Greens updated for WCAG AA contrast against near-black (#0a0408).
-   Minimum luminance needed: 0.184 */
-var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
-    var BUD   = [28, 66, 38];
-    var GOLD  = [hex('#e6b422'), hex('#f5d36b')];
+
+    var GREEN   = ['#3fbf5f', '#5fe07a', '#86f59a', '#b8ffc8'].map(hex);   // bright, glowing greens
+    var GREEN_A = [44, 176, 82];      // bud colour range while still green (dark end)
+    var GREEN_B = [170, 255, 186];    // bud colour range while still green (light end)
+    var WHITE   = [255, 248, 252];
+    var GOLD    = [hex('#e6b422'), hex('#f5d36b')];
+    var JX = 50, JY = 96;             // junction where stalk, stems and the seed meet
 
     /* ---- Geometry builders ---- */
     var A = { x:[], y:[], z:[], p:[], t:[], d:[], r:[], g:[], b:[], c:[], k:[] };
@@ -180,22 +184,53 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
         A.c.push(ch); A.k.push(k || 0);
     }
 
-    // stalk
-    for (var y = 119; y >= 94; y -= 1) {
+    /* Seed: scattered bright-green characters that coalesce into a small bud outline */
+    var Q = { x0:[], y0:[], z0:[], x1:[], y1:[], z1:[], c:[], j:[] };
+    (function () {
+        var tg = [], tt, w, yy, qi;
+        for (var row = 0; row <= 14; row++) {                 // teardrop bud outline
+            tt = row / 14;
+            w = 3.6 * Math.sin(Math.PI * Math.pow(tt, .75));
+            yy = JY - 1 - tt * 11;
+            if (w < .4) tg.push([JX, yy]);
+            else { tg.push([JX - w, yy]); tg.push([JX + w, yy]); }
+        }
+        for (qi = 0; qi <= 6; qi++) {                         // two tiny seed leaves
+            tg.push([JX - 1.5 - qi * .9, JY - 2 - qi * .55]);
+            tg.push([JX + 1.5 + qi * .9, JY - 2 - qi * .55]);
+        }
+        for (qi = 0; qi <= 8; qi++) tg.push([JX, JY - 1 - qi * 1.2]);   // centre rib
+        tg.forEach(function (p) {
+            for (var dup = 0; dup < 2; dup++) {
+                var ang = rnd() * PI2, rad = Math.sqrt(rnd()) * 9;
+                Q.x0.push(JX + Math.cos(ang) * rad);
+                Q.y0.push(JY - 5 + Math.sin(ang) * rad);
+                Q.z0.push((rnd() - .5) * 8);
+                Q.x1.push(p[0]);
+                Q.y1.push(p[1]);
+                Q.z1.push((rnd() - .5) * 1.2);
+                Q.c.push(code(.72 + .28 * rnd()));
+                Q.j.push(rnd() * PI2);
+            }
+        });
+    })();
+
+    // stalk: grows downward from the junction
+    for (var y = 94; y <= 119; y += 1) {
         var n = 19;
         for (var k = 0; k < n; k++) {
             var a = k / n * PI2, br = .3 + .7 * (.5 + .5 * Math.cos(a - .8));
             addS(50 + 3.4 * Math.cos(a), y, 3.4 * Math.sin(a),
-                (119 - y) / 25, 1, 2.2,
-                jit(mix(GREEN[0], hex('#8dffae'), br), .2), code(br), 0);
+                (y - 94) / 25, 1.5, 1.6,
+                jit(mix(GREEN[0], GREEN[3], br), .2), code(br), 0);
         }
     }
-    // gold ribbon
+    // gold ribbon (ties the bouquet once it has bloomed)
     [100.6, 102, 103.4].forEach(function (y, row) {
         for (var k = 0; k < 22; k++) {
             var a = k / 22 * PI2;
             addS(50 + 3.9 * Math.cos(a), y, 3.9 * Math.sin(a),
-                0, 3.6, 1.2, jit(GOLD[row === 1 ? 1 : 0], .15),
+                0, 6.0, 1.2, jit(GOLD[row === 1 ? 1 : 0], .15),
                 code(row === 1 ? .85 : .6), 0);
         }
     });
@@ -203,16 +238,16 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
         for (var k = 0; k < 18; k++) {
             var a = k / 18 * PI2;
             addS(50 + sd * 4.4 + Math.cos(a) * 3.2, 99.2 + Math.sin(a) * 2, 4.4,
-                0, 4.2, 1, jit(GOLD[1], .2), code(.8), 0);
+                0, 6.5, 1, jit(GOLD[1], .2), code(.8), 0);
         }
         for (var yy = 101; yy < 113; yy += 1.1) {
             addS(50 + sd * (1.5 + (yy - 101) * .22), yy, 4.8,
-                0, 4.4, 1, jit(GOLD[0], .2), code(.7), 0);
+                0, 6.7, 1, jit(GOLD[0], .2), code(.7), 0);
         }
     });
-    addS(50, 100, 5, 0, 4.2, 1, GOLD[1], RAMP.length - 1, 0);
+    addS(50, 100, 5, 0, 6.5, 1, GOLD[1], RAMP.length - 1, 0);
 
-    // paper wrap
+    // paper wrap (fades in after the green bouquet is dense)
     {
         var APEX_Y = 96, RIM_Y = 30, RIM_R = 44, HEXC = Math.cos(Math.PI / 6);
         for (var aa = 1; aa <= 78; aa++) {
@@ -228,7 +263,7 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
                 addS(50 + rv * rh * Math.cos(phi),
                      APEX_Y + v * (rimY - APEX_Y),
                      rv * rh * Math.sin(phi),
-                     v, 3, 3.2,
+                     v, 4.6, 3.0,
                      jit([150, 150, 162], .2).map(function (c) { return c * br / .6; }),
                      rim ? 4 + (k & 1) : code(br, RAMP_P),
                      rim ? 52 : fold ? 46 : 40);
@@ -245,7 +280,7 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
             for (var oi = 0; oi < 2; oi++) {
                 var o = oi === 0 ? 0 : .7;
                 addS(ax - d[0]*k*1.1, ay - d[1]*k*1.1 + o, az - d[2]*k*1.1,
-                    0, t0, 1, jit(GREEN[1], .2), code(.4), 0);
+                    0, t0, .8, jit(GREEN[1], .2), code(.4), 0);
             }
         }
         for (var a = 0; a <= nv; a++) {
@@ -261,15 +296,17 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
                 addS(ax + d[0]*len*vv + p1[0]*lat + p2[0]*ff,
                      ay + d[1]*len*vv + p1[1]*lat + p2[1]*ff + .22*len*vv*vv,
                      az + d[2]*len*vv + p1[2]*lat + p2[2]*ff,
-                     vv, t0, 1.6, jit(mix(GREEN[0], GREEN[3], br), .2), code(br), 0);
+                     vv, t0, 1.2, jit(mix(GREEN[0], GREEN[3], br), .2), code(br), 0);
             }
         }
     }
 
-    // roses
+    // lily-like blooms
     var N = CFG.roses, AX = 38, AY = 22, AZ = 34, CY = 56, BMAX = 1.8;
-    var LAY = 6, CNT = [3,4,6,8,10,12], AO = [.2,.45,.75,1,1.25,1.5], AC = [.05,.08,.12,.15,.18,.22];
-    var roses = [], RP = { xm:[], ym:[], zm:[], d:[], x0:[], y0:[], z0:[], x1:[], y1:[], z1:[], r:[], g:[], b:[], c:[] };
+    var LAY = 4, CNT = [3, 3, 6, 6], AO = [.5, .9, 1.25, 1.5], AC = [.05, .1, .18, .24];
+    var roses = [];
+    var RP = { xm:[], ym:[], zm:[], d:[], x0:[], y0:[], z0:[], x1:[], y1:[], z1:[],
+               r:[], g:[], b:[], c:[], v:[], w:[], tc:[] };
 
     for (var i = 0; i < N; i++) {
         var bb = Math.acos(1 - (1 - Math.cos(BMAX)) * (i + .5) / N);
@@ -281,38 +318,36 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
         var bx = cross([0,-1,0], nz);
         bx = Math.hypot(bx[0],bx[1],bx[2]) < .1 ? [1,0,0] : norm(bx);
         var by = cross(nz, bx);
-        var pal = CFG.palettes[[0,0,0,1,1,3,3,2,4][Math.floor(rnd()*9)%9] % CFG.palettes.length].map(hex);
+        var pal = CFG.palettes[[0,0,5,1,1,3,5,2,4][Math.floor(rnd()*9)%9] % CFG.palettes.length].map(hex);
         var R  = (8.2 + rnd()*1.6) * Math.sqrt(19/N) * 1.25;
         var Rb = R * .76;
+        var bn = bb / BMAX;                                   // 0 = top centre, 1 = outer rim
         var rose = {
             p: [50+ex, CY+ey, ez],
             bx: bx, by: by, bz: nz,
-            key: bb + rnd() * .5,
-            bud: 2.8 + rnd() * 2.2,
-            t0: 0,
+            bb: bb,
+            bud: 0, pink: 0, t0: 0, white: false,
             lay: []
         };
 
         for (var l = 0; l < LAY; l++) {
             var a0 = RP.x0.length;
             for (var q = 0; q < CNT[l]; q++) {
-                var phi = q/CNT[l]*PI2 + l*.95 + rnd()*.3;
-                var Lp  = Rb * (.46 + .13*l);
-                var half= Lp * (l < 2 ? .8 : .7);
-                var r0  = Rb * (.04 + .035*l);
-                var curl= l < 2 ? .15 : .5 + .08*l;
-                var nv  = Math.max(4, Math.round(Lp / .95));
-                var nu  = Math.max(3, Math.round(2*half / .95));
+                var phi = q/CNT[l]*PI2 + (l % 2) * (Math.PI / CNT[l]) + l*.17 + rnd()*.15;
+                var Lp  = Rb * (.55 + .17*l);
+                var half= Lp * (l < 2 ? .34 : .3);
+                var r0  = Rb * (.03 + .03*l);
+                var curl= l < 2 ? .12 : .45 + .1*l;
+                var nv  = Math.max(5, Math.round(Lp / .6));
+                var nu  = Math.max(4, Math.round(2*half / .6));
                 for (var a = 0; a < nv; a++) {
                     var v = Math.min(1, (a+.5+(rnd()-.5)*.5)/nv);
-                    var lim = v < .8 ? 1 : Math.sqrt(Math.max(0, 1 - Math.pow((v-.8)/.2, 2)));
-                    var wv  = half * (.3 + .7*Math.sqrt(v)) * (1 - .2*v*v);
+                    var wv  = half * (.15 + .85 * Math.sin(Math.PI * Math.pow(v, .72)));   // pointed lily petal
                     for (var b = 0; b < nu; b++) {
                         var u = (b+.5+(rnd()-.5)*.5)/nu * 2 - 1;
-                        if (Math.abs(u) > lim) continue;
                         var lat = u * wv;
-                        var geo = function (al) {
-                            var a2 = al + curl * v * .6;
+                        var geo = function (al, ck) {
+                            var a2 = al + curl * ck * v * .6;
                             var rad = r0 + Lp * v * Math.sin(a2) * (1 - .3*u*u*(l<3?1:.3));
                             return [
                                 rad*Math.cos(phi) - lat*Math.sin(phi),
@@ -320,16 +355,19 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
                                 Lp*v*Math.cos(a2) + .07*lat*lat + (l>1?.3:.1)*v*v*v*Math.sin(u*4+phi*2)
                             ];
                         };
-                        var o  = geo(AO[l]), c = geo(AC[l]), md = geo((AO[l]+AC[l])/2);
-                        var tc = clamp01(.26 + .5*v + .14*l/5 + (rnd()-.5)*.12 + .05*Math.cos(u*7));
+                        var o  = geo(AO[l], 1), c = geo(AC[l], .3), md = geo((AO[l]+AC[l])/2, .65);
+                        var tc = clamp01(.26 + .5*v + .14*l/3 + (rnd()-.5)*.12 + .05*Math.cos(u*7));
                         var edge = Math.abs(u) > .86 || v > .9;
                         var rgb = tc < .5 ? mix(pal[0], pal[1], tc*2) : mix(pal[1], pal[2], (tc-.5)*2);
                         RP.xm.push(md[0]); RP.ym.push(md[1]); RP.zm.push(md[2]);
-                        RP.d.push(l * .28 + q * .04);
+                        RP.d.push(l * .22 + q * .04);
                         RP.x0.push(c[0]);  RP.y0.push(c[1]);  RP.z0.push(c[2]);
                         RP.x1.push(o[0]);  RP.y1.push(o[1]);  RP.z1.push(o[2]);
                         RP.r.push(rgb[0]); RP.g.push(rgb[1]); RP.b.push(rgb[2]);
                         RP.c.push(code(tc + (edge ? .1 : 0)));
+                        RP.v.push(v);
+                        RP.tc.push(tc);
+                        RP.w.push(l >= 2 && (v > .8 || Math.abs(u) > .88) ? 1 : 0);   // tips that can turn white
                     }
                 }
             }
@@ -337,12 +375,12 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
         }
         roses.push(rose);
 
-        // stems
+        // stem (grows out of the junction) + side twig with a leaf
         var B = [rose.p[0]-nz[0]*R*.5, rose.p[1]-nz[1]*R*.5, rose.p[2]-nz[2]*R*.5];
-        var F = [50, 96, 0];
+        var F = [JX, JY, 0];
         var M = [(F[0]+B[0])/2+(rnd()-.5)*5, (F[1]+B[1])/2, (F[2]+B[2])/2+(rnd()-.5)*5];
         var nn = Math.ceil(Math.hypot(B[0]-F[0], B[1]-F[1], B[2]-F[2]));
-        var t0 = 2.4 + rnd() * 1.8;
+        var st0 = 1.5 + bn * .9 + rnd() * .2;
         for (var s = 0; s <= nn; s++) {
             var u = s/nn, w = 1-u;
             for (var oi = 0; oi < 3; oi++) {
@@ -350,16 +388,29 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
                 addS(w*w*F[0]+2*w*u*M[0]+u*u*B[0]+off,
                      w*w*F[1]+2*w*u*M[1]+u*u*B[1],
                      w*w*F[2]+2*w*u*M[2]+u*u*B[2]+(rnd()-.5)*.8,
-                     u, t0, 2, jit(mix(GREEN[1], GREEN[2], rnd()), .3), code(.3+rnd()*.4), 0);
+                     u, st0, 1.5, jit(mix(GREEN[1], GREEN[2], rnd()), .3), code(.3+rnd()*.4), 0);
             }
         }
+        if (rnd() < .6) {
+            var tu = .5 + rnd() * .15, tw = 1 - tu;
+            var TX = tw*tw*F[0]+2*tw*tu*M[0]+tu*tu*B[0];
+            var TY = tw*tw*F[1]+2*tw*tu*M[1]+tu*tu*B[1];
+            var TZ = tw*tw*F[2]+2*tw*tu*M[2]+tu*tu*B[2];
+            leaf(TX, TY, TZ, [(TX - 50) * .06 + (rnd()-.5) * .7, -.55 - rnd() * .4, (rnd()-.5) * .7],
+                 4 + rnd() * 3, 1.1 + rnd() * .8, st0 + .6, false);
+        }
+        rose.bud = st0 + .7;                                   // closed green bud appears once its stem has arrived
     }
 
-    // stagger rose open times
-    [].concat(roses).sort(function (a, b) { return a.key - b.key; })
-      .forEach(function (r, i) {
-          r.t0 = 4.6 + i / Math.max(1, N - 1) * 6.6;
-      });
+    // colour / bloom timing: pink starts on the upper buds, then spreads downward
+    var yMin = 1e9, yMax = -1e9;
+    roses.forEach(function (r) { yMin = Math.min(yMin, r.p[1]); yMax = Math.max(yMax, r.p[1]); });
+    roses.forEach(function (r) {
+        var hn = (yMax - r.p[1]) / Math.max(1e-6, yMax - yMin);   // 1 = highest bud
+        r.pink = 4.2 + (1 - hn) * 1.2 + rnd() * .2;
+        r.t0 = r.pink + .15;
+        r.white = (r.bb / BMAX) > .55 && rnd() < .65;             // white accents on some outer blooms
+    });
 
     // foliage
     for (var i = 0; i < 72; i++) {
@@ -370,7 +421,7 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
         var nz = norm([ex/(AX*AX), ey/(AY*AY), ez/(AZ*AZ)]);
         leaf(50+ex, CY+ey, ez,
              [nz[0]+(rnd()-.5)*.6, nz[1]+.25+(rnd()-.5)*.4, nz[2]+(rnd()-.5)*.6],
-             6+rnd()*5, 2+rnd()*1.3, 3 + rnd()*4);
+             6+rnd()*5, 2+rnd()*1.3, 2.0 + rnd()*2.2);
     }
     [[0,1.5],[Math.PI,1.5],[.12,1.75],[Math.PI-.12,1.75]].forEach(function (pair, i) {
         var g = pair[0], bb = pair[1];
@@ -389,12 +440,20 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
     var SR = Uint8ClampedArray.from(A.r), SG = Uint8ClampedArray.from(A.g), SB = Uint8ClampedArray.from(A.b);
     var SC = Uint8Array.from(A.c), SK = Uint8Array.from(A.k);
 
+    var NQ = Q.x0.length;
+    var QX0 = Float32Array.from(Q.x0), QY0 = Float32Array.from(Q.y0), QZ0 = Float32Array.from(Q.z0);
+    var QX1 = Float32Array.from(Q.x1), QY1 = Float32Array.from(Q.y1), QZ1 = Float32Array.from(Q.z1);
+    var QC = Uint8Array.from(Q.c), QJ = Float32Array.from(Q.j);
+
     var XM = Float32Array.from(RP.xm), YM = Float32Array.from(RP.ym), ZM = Float32Array.from(RP.zm);
     var PD = Float32Array.from(RP.d);
     var X0 = Float32Array.from(RP.x0), Y0 = Float32Array.from(RP.y0), Z0 = Float32Array.from(RP.z0);
     var X1 = Float32Array.from(RP.x1), Y1 = Float32Array.from(RP.y1), Z1 = Float32Array.from(RP.z1);
     var RR = Uint8ClampedArray.from(RP.r), RG = Uint8ClampedArray.from(RP.g), RB = Uint8ClampedArray.from(RP.b);
     var RC = Uint8Array.from(RP.c);
+    var RV = Uint8Array.from(RP.v, function (x) { return Math.round(x * 255); });
+    var RT = Uint8Array.from(RP.tc, function (x) { return Math.round(x * 255); });
+    var RW = Uint8Array.from(RP.w);
 
     /* ---- Layout / render ---- */
     var W = 0, H = 0, dpr = 1, S = 1, ox = 0, oy = 0, cw = 6, chh = 8, cols = 0, rows = 0, fontStr = '';
@@ -431,11 +490,43 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
 
         ZO.fill(-1e9); ZS.fill(-1e9);
 
-        // Twinkle phase for star/bling effect on ASCII particles
-        var twinklePhase = performance.now() * 0.003;
+        var tms = performance.now();
+        var twinklePhase = tms * 0.004;
         var c = Math.cos(theta), s = Math.sin(theta);
 
-        // static parts (stalk, paper, leaves, stems) – timed appearance
+        // soft glow behind the bouquet: green while it grows, shifting to pink as it blooms
+        var gk = clamp01(T / 2.5);
+        if (gk > 0) {
+            var pm = clamp01((T - 4.2) / 2);
+            var gR = Math.round(90 + 165 * pm), gG = Math.round(255 - 145 * pm), gB = Math.round(150 + 40 * pm);
+            var gx = ox + 50 * S, gy = oy + 65 * S, gr = S * 58;
+            var grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+            grad.addColorStop(0, 'rgba(' + gR + ',' + gG + ',' + gB + ',' + (0.16 * gk).toFixed(3) + ')');
+            grad.addColorStop(1, 'rgba(' + gR + ',' + gG + ',' + gB + ',0)');
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+        }
+
+        // seed cluster -> bud outline -> dissolves into the growth
+        if (T < 3) {
+            var appear = clamp01(T / .5);
+            var ne = easeIO(clamp01((T - .5) / 1.3));
+            var dissolve = clamp01((T - 2.2) / .7);
+            var jt = (1 - ne) * 1.8 + .12;
+            var nvis = Math.floor(NQ * appear);
+            for (var qi = 0; qi < nvis; qi++) {
+                if (QJ[qi] / PI2 < dissolve) continue;
+                var wx = Math.sin(tms * .007 + QJ[qi] * 3) * jt;
+                var wy = Math.cos(tms * .006 + QJ[qi] * 5) * jt;
+                plot(QX0[qi] + (QX1[qi] - QX0[qi]) * ne + wx,
+                     QY0[qi] + (QY1[qi] - QY0[qi]) * ne + wy,
+                     QZ0[qi] + (QZ1[qi] - QZ0[qi]) * ne,
+                     QC[qi], 150, 255, 176, 0, c, s);
+            }
+        }
+
+        // static parts (stalk, stems, leaves, paper, ribbon) – timed appearance
         for (var i = 0; i < NS; i++) {
             var t = ST[i];
             if (T < t) continue;
@@ -443,39 +534,53 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
             plot(SX[i], SY[i], SZ[i], SC[i], SR[i], SG[i], SB[i], SK[i], c, s);
         }
 
-        // roses – bud → open transition
+        // blooms – green bud -> pink -> open lily
         for (var ri = 0; ri < roses.length; ri++) {
             var R = roses[ri];
-            var bud = easeOut(clamp01((T - R.bud) / 1.2));
+            var bud = easeOut(clamp01((T - R.bud) / 1.0));
             if (bud <= 0) continue;
 
             var bx = R.bx, by = R.by, bz = R.bz, p = R.p;
+            var pkT = T - R.pink;
+            var wk = R.white ? clamp01((T - R.t0 - .9) / 1.2) * .85 : 0;
             for (var l = 0; l < LAY; l++) {
                 var rg = R.lay[l];
                 for (var i = rg[0]; i < rg[1]; i++) {
-                    var q = clamp01((T - R.t0 - PD[i]) / 2.2);
+                    var q = clamp01((T - R.t0 - PD[i]) / 1.9);
                     var e = q * q * q * (q * (q * 6 - 15) + 10);   // smoothstep
-                    var m = .3 + .7 * e;
-                    // blend closed → half → open
                     var wa = (1 - e) * (1 - 2 * e);
                     var wb = 4 * e * (1 - e);
                     var wc = e * (2 * e - 1);
                     var lx = (X0[i]*wa + XM[i]*wb + X1[i]*wc) * bud;
                     var ly = (Y0[i]*wa + YM[i]*wb + Y1[i]*wc) * bud;
                     var lz = (Z0[i]*wa + ZM[i]*wb + Z1[i]*wc) * bud;
+
+                    // colour: bright green first, pink spreads from the petal tips inward
+                    var tcv = RT[i] / 255;
+                    var cr = GREEN_A[0] + (GREEN_B[0] - GREEN_A[0]) * tcv;
+                    var cg = GREEN_A[1] + (GREEN_B[1] - GREEN_A[1]) * tcv;
+                    var cb = GREEN_A[2] + (GREEN_B[2] - GREEN_A[2]) * tcv;
+                    if (pkT > 0) {
+                        var pk = easeOut(clamp01(pkT * 1.4 - (1 - RV[i] / 255) * .7));
+                        cr += (RR[i] - cr) * pk;
+                        cg += (RG[i] - cg) * pk;
+                        cb += (RB[i] - cb) * pk;
+                    }
+                    if (wk > 0 && RW[i]) {
+                        cr += (WHITE[0] - cr) * wk;
+                        cg += (WHITE[1] - cg) * wk;
+                        cb += (WHITE[2] - cb) * wk;
+                    }
                     plot(p[0] + lx*bx[0] + ly*by[0] + lz*bz[0],
                          p[1] + lx*bx[1] + ly*by[1] + lz*bz[1],
                          p[2] + lx*bx[2] + ly*by[2] + lz*bz[2],
-                         RC[i],
-                         BUD[0] + (RR[i]-BUD[0])*m,
-                         BUD[1] + (RG[i]-BUD[1])*m,
-                         BUD[2] + (RB[i]-BUD[2])*m,
-                         0, c, s);
+                         RC[i], cr, cg, cb, 0, c, s);
                 }
             }
         }
 
         // paint
+        var sparkleOn = clamp01((T - 5.4) / 2);
         ctx.font = fontStr;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -488,34 +593,28 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
                 if (!hasO && !hasS) continue;
                 var px = col * cw, py = row * chh;
 
-                // Subtle star/bling twinkle: ~8% of particles twinkle
-                var twinkle = 0;
-                if ((ci * 73856093) % 13 === 0) { // pseudo-random per-cell
-                    var tw = Math.sin(twinklePhase + ci * 0.01) * 0.5 + 0.5; // 0..1
-                    twinkle = tw * tw * 0.35; // 0..0.35 boost, squared for sparkle feel
+                // sparkle: ~8% of cells flash a bright * / + once the bouquet has bloomed
+                var spk = 0;
+                if (sparkleOn > 0 && (ci * 73856093) % 13 === 0) {
+                    var tw = Math.sin(twinklePhase + ci * 0.37) * 0.5 + 0.5;
+                    spk = tw * tw * tw * sparkleOn;
                 }
 
                 if (hasO) {
-                    if (RO[ci] !== lr || GO[ci] !== lg || BO[ci] !== lb) {
-                        lr = RO[ci]; lg = GO[ci]; lb = BO[ci];
-                        ctx.fillStyle = 'rgb(' + lr + ',' + lg + ',' + lb + ')';
-                    }
-                    var baseAlpha = 1;
-                    if (twinkle > 0) {
-                        // Draw twinkle highlight (brighter, slightly larger)
-                        ctx.globalAlpha = Math.min(1, baseAlpha + twinkle);
-                        ctx.fillText(RAMP[CO[ci]], px, py);
-                        // Draw core
-                        ctx.globalAlpha = baseAlpha;
-                        ctx.fillText(RAMP[CO[ci]], px, py);
+                    if (spk > .45) {
+                        ctx.fillStyle = 'rgb(255,240,248)';
+                        lr = -1;
+                        ctx.fillText(spk > .75 ? '*' : '+', px, py);
                     } else {
+                        if (RO[ci] !== lr || GO[ci] !== lg || BO[ci] !== lb) {
+                            lr = RO[ci]; lg = GO[ci]; lb = BO[ci];
+                            ctx.fillStyle = 'rgb(' + lr + ',' + lg + ',' + lb + ')';
+                        }
                         ctx.fillText(RAMP[CO[ci]], px, py);
                     }
                 }
                 if (hasS && ZS[ci] > ZO[ci]) {
-                    var alpha = AS[ci] / 100 * (hasO ? 1 : 1.2);
-                    if (twinkle > 0) alpha = Math.min(1, alpha + twinkle * 0.8);
-                    ctx.globalAlpha = alpha;
+                    ctx.globalAlpha = AS[ci] / 100 * (hasO ? 1 : 1.2);
                     ctx.fillStyle = 'rgb(' + RS[ci] + ',' + GS[ci] + ',' + BS[ci] + ')';
                     lr = -1;
                     ctx.fillText(RAMP_P[CS[ci] % RAMP_P.length] || '.', px, py);
@@ -547,8 +646,8 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
         var n = cols * rows;
         ZO = new Float32Array(n); ZS = new Float32Array(n);
         CO = new Uint8Array(n);   CS = new Uint8Array(n);
-        RO = new Uint8Array(n);   GO = new Uint8Array(n); BO = new Uint8Array(n);
-        RS = new Uint8Array(n);   GS = new Uint8Array(n); BS = new Uint8Array(n);
+        RO = new Uint8ClampedArray(n); GO = new Uint8ClampedArray(n); BO = new Uint8ClampedArray(n);
+        RS = new Uint8ClampedArray(n); GS = new Uint8ClampedArray(n); BS = new Uint8ClampedArray(n);
         AS = new Uint8Array(n);
 
         if (!running) draw();
@@ -566,8 +665,8 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
 
         if (!bloomDone) {
             T += dt;
-            // gentle spin already during the bloom
-            theta += CFG.spin * easeIO(clamp01((T - 2) / 3)) * dt;
+            // gentle spin starts once the green growth is underway
+            theta += CFG.spin * easeIO(clamp01((T - 1.5) / 3)) * dt;
             if (T >= CFG.duration) {
                 T = CFG.duration;
                 bloomDone = true;
@@ -593,7 +692,7 @@ var GREEN = ['#3f9a5a','#5fba6e','#76d882','#9ef3b0'].map(hex);
 
     /* ---- Visibility (bloom starts the first time the section is seen) ---- */
     var vis = false;
-    var hasStartedBloom = reduce;   // already “done” if reduced-motion
+    var hasStartedBloom = reduce;   // already "done" if reduced-motion
 
     function sync() {
         if (vis && !document.hidden) {
