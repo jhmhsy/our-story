@@ -412,6 +412,9 @@
         r.pink = 4.2 + (1 - hn) * 1.2 + rnd() * .2;
         r.t0 = r.pink + .15;
         r.white = (r.bb / BMAX) > .55 && rnd() < .65;             // white accents on some outer blooms
+        // inner petal glow: activates after full bloom, adds vibrant color to petal centers
+        r.innerGlow = rnd() < .7;  // 70% of roses get inner glow
+        r.innerGlowPalette = CFG.palettes[Math.floor(rnd() * CFG.palettes.length)].map(hex);
     });
 
     // foliage
@@ -576,6 +579,21 @@
                         cr += (WHITE[0] - cr) * wk;
                         cg += (WHITE[1] - cg) * wk;
                         cb += (WHITE[2] - cb) * wk;
+                    }
+                    // inner petal glow: vibrant color in petal centers after full bloom
+                    if (bloomDone && R.innerGlow) {
+                        var v = RV[i] / 255;  // 0 = petal base, 1 = petal tip
+                        var inner = clamp01((1 - v) * 1.5);  // strong at base, fades toward tip
+                        var pulse = 0.85 + 0.15 * Math.sin(tms * 0.003 + ri * 0.7 + i * 0.01);
+                        inner *= pulse;
+                        if (inner > 0.15) {
+                            var pal = R.innerGlowPalette;
+                            // Use the most saturated palette color (index 0) for inner glow
+                            var ig = inner * 0.9;
+                            cr += (pal[0][0] - cr) * ig;
+                            cg += (pal[0][1] - cg) * ig;
+                            cb += (pal[0][2] - cb) * ig;
+                        }
                     }
                     plot(p[0] + lx * bx[0] + ly * by[0] + lz * bz[0],
                         p[1] + lx * bx[1] + ly * by[1] + lz * bz[1],
