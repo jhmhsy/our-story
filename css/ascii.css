@@ -330,24 +330,63 @@
 @media (max-width: 900px) {
   .poem-layout {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 16px;
     min-height: auto;
   }
   .poem-panel {
-    min-height: 180px;
+    min-height: 380px;
   }
   .ascii-frame {
-    min-height: 280px;
-    padding: 12px 10px 20px;
+    min-height: 240px;
+    padding: 10px 8px 16px;
   }
   .ascii-frame .ascii-viewport {
-    min-height: 260px;
+    min-height: 220px;
+    padding: 16px;
+  }
+  .ascii-controls {
+    padding: 8px 10px;
+    gap: 8px 10px;
+  }
+  .ascii-slider-wrap {
+    width: 100px;
   }
   .section--poem {
-    padding: 20px 16px 28px;
+    padding: 16px 12px 24px;
   }
   .ascii-zoom-btns {
     margin-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .poem-panel {
+    min-height: 340px;
+  }
+  .ascii-frame {
+    min-height: 200px;
+  }
+  .ascii-frame .ascii-viewport {
+    min-height: 180px;
+    padding: 12px;
+  }
+  .ascii-controls {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .ascii-zoom-group {
+    order: 3;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .ascii-zoom-btns {
+    display: flex !important;
+    margin-left: 0;
+  }
+  .ascii-toggle-btn {
+    display: none;
   }
 }
 
