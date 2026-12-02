@@ -250,7 +250,7 @@
 
     // paper wrap (fades in after the green bouquet is dense)
     {
-        var APEX_Y = 96, RIM_Y = 30, RIM_R = 44, HEXC = Math.cos(Math.PI / 6);
+        var APEX_Y = 96, RIM_Y = 30, RIM_R = 52, HEXC = Math.cos(Math.PI / 6);
         for (var aa = 1; aa <= 78; aa++) {
             var v = aa / 78, rv = Math.pow(v, .45);
             var nphi = Math.max(8, Math.round(PI2 * RIM_R * rv / 1.2));
@@ -303,7 +303,7 @@
     }
 
     // lily-like blooms
-    var N = CFG.roses, AX = 38, AY = 22, AZ = 34, CY = 56, BMAX = 1.8;
+    var N = CFG.roses, AX = 46, AY = 28, AZ = 40, CY = 56, BMAX = 1.8;
     var LAY = 4, CNT = [3, 3, 6, 6], AO = [.5, .9, 1.25, 1.5], AC = [.05, .1, .18, .24];
     var roses = [];
     var RP = {
@@ -333,7 +333,7 @@
         bx = Math.hypot(bx[0], bx[1], bx[2]) < .1 ? [1, 0, 0] : norm(bx);
         var by = cross(nz, bx);
         var pal = CFG.palettes[[0, 0, 5, 1, 1, 3, 5, 2, 4][Math.floor(rnd() * 9) % 9] % CFG.palettes.length].map(hex);
-        var R = (8.2 + rnd() * 1.6) * Math.sqrt(19 / N) * 1.05 /*gap of flowers*/;
+        var R = (8.2 + rnd() * 1.6) * Math.sqrt(19 / N) * 1.6 /*size of flowers*/;
         var Rb = R * .76;
         var bn = bb / BMAX;                                   // 0 = top centre, 1 = outer rim
         var rose = {
@@ -393,8 +393,8 @@
             for (var smK = 0; smK < 1; smK++) {
                 var smAng = rs() * PI2;
                 var smBend = .45 + rs() * .25;
-                var smLen = Rb * (1.5 + rs() * .4);
-                var smN = Math.max(6, Math.ceil(smLen / .6));
+                var smLen = Rb * (.35 + rs() * .15);
+                var smN = Math.max(2, Math.ceil(smLen / .6));
                 for (var smJ = 1; smJ <= smN; smJ++) {
                     var smT = smJ / smN;
                     var smLat = smBend * smLen * smT * smT;
