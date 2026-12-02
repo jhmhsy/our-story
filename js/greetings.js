@@ -403,7 +403,7 @@
         var smCol = smIsYellow ? [255, 255, 255] : [255, 214, 40];
         for (var smA = 0; smA < 4; smA++) {
             for (var smB = 0; smB < 4; smB++) {
-                addStamen((smA - 1.5) * .3, (smB - 1.5) * .9, Rb * .3, RAMP.length - 1, smCol);
+                addStamen((smA - 1.5) * .3, (smB - 1.5) * .6, Rb * .3, RAMP.length - 1, smCol);
             }
         }
         rose.sm = [sm0, SM.x.length];
