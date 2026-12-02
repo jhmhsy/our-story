@@ -396,24 +396,12 @@
             }
             rose.lay.push([a0, RP.x0.length]);
         }
-        // stamens: only outer (front-facing) blooms; 1-2 long filaments that arc outward
+        // stamen: one dot per bloom. yellow on blue/violet/pink, white on yellow blooms
         var sm0 = SM.x.length;
-        if (bn > .5 && rs() < .45/*stamen chance*/) {
-            for (var smK = 0; smK < 1; smK++) {
-                var smAng = rs() * PI2;
-                var smBend = .45 + rs() * .25;
-                var smLen = Rb * (.35 + rs() * .15);
-                var smN = Math.max(2, Math.ceil(smLen / .6));
-                for (var smJ = 1; smJ <= smN; smJ++) {
-                    var smT = smJ / smN;
-                    var smLat = smBend * smLen * smT * smT;
-                    var smX = Math.cos(smAng) * smLat, smY = Math.sin(smAng) * smLat;
-                    var smZ = smLen * smT * (1 - .25 * smT);
-                    if (smJ < smN) addStamen(smX, smY, smZ, 1, mix(GOLD[0], GOLD[1], smT));
-                    else addStamen(smX, smY, smZ, RAMP.length - 1, [255, 226, 90]);
-                }
-            }
-        }
+        var smBase = pal[1];
+        var smIsYellow = smBase[0] > 200 && smBase[1] > 170 && smBase[2] < 120 && smBase[1] > smBase[0] * .8;
+        var smCol = smIsYellow ? [255, 255, 255] : [255, 214, 40];
+        addStamen(0, 0, Rb * .3, RAMP.length - 1, smCol);
         rose.sm = [sm0, SM.x.length];
         roses.push(rose);
 
