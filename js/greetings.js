@@ -113,7 +113,7 @@
     /* ================= 3D ASCII Bouquet ================= */
     /* Colours must keep WCAG AA contrast (4.5:1) against the fixed near-black background (#0a0408). */
     var CFG = {
-        roses: 24,
+        roses: 21,
         seed: 1402,
         spin: 0.45,
         pitch: 0.24,
@@ -124,7 +124,13 @@
             ['#d48ab0', '#e8aac8', '#f8c0d8'],   // light rose -> pale pink
             ['#b85a7a', '#d47aa8', '#e88ab8'],   // rose -> bright pink
             ['#d49ab8', '#e8b8d0', '#ffe0ec'],   // light pink -> very pale
-            ['#c85a9e', '#e07ab8', '#f59ad0']    // magenta -> orchid pink
+            ['#c85a9e', '#e07ab8', '#f59ad0'],    // magenta -> orchid pink
+            ['#c85a9e', '#e07ab8', '#f59ad0'],   // magenta -> orchid pink
+            ['#5a8ee0', '#7aaaf0', '#a8c8ff'],   // blue
+            ['#9a6ad8', '#b88af0', '#d6b4ff'],   // violet
+            ['#d8d0e0', '#eee8f4', '#ffffff'],   // white
+            ['#e0b420', '#f5d44a', '#fff0a0'],   // yellow
+            ['#e0762a', '#f59a45', '#ffc078']    // orange
         ]
     };
 
@@ -325,14 +331,17 @@
         var ez = AZ * Math.sin(bb) * Math.sin(gg);
         var nz = norm([ex / (AX * AX), ey / (AY * AY), ez / (AZ * AZ)]);
         var bn = bb / BMAX;                                    // 0 = top centre, 1 = outer rim
-        if (bn > .5) {                                         // front blooms lean outward and droop
+        if (bn > .5) {                                         // front blooms lean outward and droop, never below eye level
             var tl = (bn - .5) * 2;
-            nz = norm([nz[0] * (1 + .25 * tl), nz[1] + .4 * tl, nz[2] * (1 + .25 * tl)]);
+            nz = [nz[0] * (1 + .25 * tl), nz[1] + .4 * tl, nz[2] * (1 + .25 * tl)];
+            if (nz[1] > 0) nz[1] = 0;                          // 0 = horizontal, eye level
+            nz = norm(nz);
         }
         var bx = cross([0, -1, 0], nz);
         bx = Math.hypot(bx[0], bx[1], bx[2]) < .1 ? [1, 0, 0] : norm(bx);
         var by = cross(nz, bx);
-        var pal = CFG.palettes[[0, 0, 5, 1, 1, 3, 5, 2, 4][Math.floor(rnd() * 9) % 9] % CFG.palettes.length].map(hex);
+        var PICK = [0, 1, 2, 3, 5, 6, 7, 8, 9, 10];   // palette indices; pink stays common, add/repeat numbers to weight colours
+        var pal = CFG.palettes[PICK[Math.floor(rnd() * PICK.length)]].map(hex);
         var R = (8.2 + rnd() * 1.6) * Math.sqrt(19 / N) * 1.6 /*size of flowers*/;
         var Rb = R * .76;
         var bn = bb / BMAX;                                   // 0 = top centre, 1 = outer rim
@@ -448,25 +457,24 @@
         r.innerGlowPalette = CFG.palettes[Math.floor(rnd() * CFG.palettes.length)].map(hex);
     });
 
-    // foliage: fill leaves stay in the upper half and tuck behind the blooms
-    for (var i = 0; i < 72; i++) {
-        var bb = .3 + rnd() * 1.1, gg = rnd() * PI2;
-        var ex = .72 * AX * Math.sin(bb) * Math.cos(gg);
-        var ey = -.72 * AY * Math.cos(bb);
-        var ez = .72 * AZ * Math.sin(bb) * Math.sin(gg);
+    // foliage: all leaves sit below the bloom rim (bb > 1.8) and hang down and out from under the flowers
+    for (var i = 0; i < 60; i++) {
+        var bb = 1.95 + rnd() * .55, gg = rnd() * PI2;
+        var ex = AX * Math.sin(bb) * Math.cos(gg);
+        var ey = -AY * Math.cos(bb);
+        var ez = AZ * Math.sin(bb) * Math.sin(gg);
         var nz = norm([ex / (AX * AX), ey / (AY * AY), ez / (AZ * AZ)]);
         leaf(50 + ex, CY + ey, ez,
-            [nz[0] + (rnd() - .5) * .6, nz[1] + .25 + (rnd() - .5) * .4, nz[2] + (rnd() - .5) * .6],
+            [nz[0] * 1.1 + (rnd() - .5) * .5, nz[1] * .6 + (rnd() - .5) * .3, nz[2] * 1.1 + (rnd() - .5) * .5],
             5 + rnd() * 4, 2 + rnd() * 1.3, 2.0 + rnd() * 2.2);
     }
-    // big leaves: below the bloom rim, hanging under the front flowers
-    [[0, 2.05], [Math.PI, 2.05], [.5, 2.2], [Math.PI - .5, 2.2]].forEach(function (pair, i) {
+    [[0, 2.1], [Math.PI, 2.1], [.5, 2.3], [Math.PI - .5, 2.3]].forEach(function (pair, i) {
         var g = pair[0], bb = pair[1];
-        var ex = .93 * AX * Math.sin(bb) * Math.cos(g);
-        var ey = -.93 * AY * Math.cos(bb);
-        var ez = .93 * AZ * Math.sin(bb) * Math.sin(g);
+        var ex = AX * Math.sin(bb) * Math.cos(g);
+        var ey = -AY * Math.cos(bb);
+        var ez = AZ * Math.sin(bb) * Math.sin(g);
         var nz = norm([ex / (AX * AX), ey / (AY * AY), ez / (AZ * AZ)]);
-        leaf(50 + ex, CY + ey, ez, [nz[0] * 1.2, nz[1] + .55, nz[2] * .6],
+        leaf(50 + ex, CY + ey, ez, [nz[0] * 1.2, nz[1] + .3, nz[2] * .6],
             9 + (i % 2) * 2, 3.2, 4.2 + i * .3, true);
     });
 
