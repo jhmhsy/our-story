@@ -113,7 +113,7 @@
     /* ================= 3D ASCII Bouquet ================= */
     /* Colours must keep WCAG AA contrast (4.5:1) against the fixed near-black background (#0a0408). */
     var CFG = {
-        roses: 44,
+        roses: 24,
         seed: 1402,
         spin: 0.45,
         pitch: 0.24,
@@ -324,11 +324,16 @@
         var ey = -AY * Math.cos(bb);
         var ez = AZ * Math.sin(bb) * Math.sin(gg);
         var nz = norm([ex / (AX * AX), ey / (AY * AY), ez / (AZ * AZ)]);
+        var bnT = bb / BMAX;
+        if (bnT > .5) {
+            var nod = (bnT - .5) * 1.2 * (.6 + rs() * .8);
+            nz = norm([nz[0], nz[1] + nod, nz[2]]);
+        }
         var bx = cross([0, -1, 0], nz);
         bx = Math.hypot(bx[0], bx[1], bx[2]) < .1 ? [1, 0, 0] : norm(bx);
         var by = cross(nz, bx);
         var pal = CFG.palettes[[0, 0, 5, 1, 1, 3, 5, 2, 4][Math.floor(rnd() * 9) % 9] % CFG.palettes.length].map(hex);
-        var R = (8.2 + rnd() * 1.6) * Math.sqrt(19 / N) * 1.25;
+        var R = (8.2 + rnd() * 1.6) * Math.sqrt(19 / N) * 1.05 /*gap of flowers*/;
         var Rb = R * .76;
         var bn = bb / BMAX;                                   // 0 = top centre, 1 = outer rim
         var rose = {
@@ -384,7 +389,7 @@
         }
         // stamens: only outer (front-facing) blooms; 1-2 long filaments that arc outward
         var sm0 = SM.x.length;
-        if (bn > .5 && rs() < .45) {
+        if (bn > .5 && rs() < .45/*stamen chance*/) {
             for (var smK = 0; smK < 1; smK++) {
                 var smAng = rs() * PI2;
                 var smBend = .45 + rs() * .25;
