@@ -401,7 +401,11 @@
         var smBase = pal[1];
         var smIsYellow = smBase[0] > 200 && smBase[1] > 170 && smBase[2] < 120 && smBase[1] > smBase[0] * .8;
         var smCol = smIsYellow ? [255, 255, 255] : [255, 214, 40];
-        addStamen(0, 0, Rb * .3, RAMP.length - 1, smCol);
+        for (var smA = 0; smA < 4; smA++) {
+            for (var smB = 0; smB < 4; smB++) {
+                addStamen((smA - 1.5) * .3, (smB - 1.5) * .9, Rb * .3, RAMP.length - 1, smCol);
+            }
+        }
         rose.sm = [sm0, SM.x.length];
         roses.push(rose);
 
