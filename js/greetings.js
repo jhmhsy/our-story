@@ -324,10 +324,10 @@
         var ey = -AY * Math.cos(bb);
         var ez = AZ * Math.sin(bb) * Math.sin(gg);
         var nz = norm([ex / (AX * AX), ey / (AY * AY), ez / (AZ * AZ)]);
-        var bnT = bb / BMAX;
-        if (bnT > .5) {
-            var nod = (bnT - .5) * 1.2 * (.6 + rs() * .8);
-            nz = norm([nz[0], nz[1] + nod, nz[2]]);
+        var bn = bb / BMAX;                                    // 0 = top centre, 1 = outer rim
+        if (bn > .5) {                                         // front blooms lean outward and droop
+            var tl = (bn - .5) * 2;
+            nz = norm([nz[0] * (1 + .25 * tl), nz[1] + .4 * tl, nz[2] * (1 + .25 * tl)]);
         }
         var bx = cross([0, -1, 0], nz);
         bx = Math.hypot(bx[0], bx[1], bx[2]) < .1 ? [1, 0, 0] : norm(bx);
@@ -448,25 +448,26 @@
         r.innerGlowPalette = CFG.palettes[Math.floor(rnd() * CFG.palettes.length)].map(hex);
     });
 
-    // foliage
+    // foliage: fill leaves stay in the upper half and tuck behind the blooms
     for (var i = 0; i < 72; i++) {
-        var bb = .3 + rnd() * 2, gg = rnd() * PI2;
-        var ex = .8 * AX * Math.sin(bb) * Math.cos(gg);
-        var ey = -.8 * AY * Math.cos(bb);
-        var ez = .8 * AZ * Math.sin(bb) * Math.sin(gg);
+        var bb = .3 + rnd() * 1.1, gg = rnd() * PI2;
+        var ex = .72 * AX * Math.sin(bb) * Math.cos(gg);
+        var ey = -.72 * AY * Math.cos(bb);
+        var ez = .72 * AZ * Math.sin(bb) * Math.sin(gg);
         var nz = norm([ex / (AX * AX), ey / (AY * AY), ez / (AZ * AZ)]);
         leaf(50 + ex, CY + ey, ez,
             [nz[0] + (rnd() - .5) * .6, nz[1] + .25 + (rnd() - .5) * .4, nz[2] + (rnd() - .5) * .6],
-            6 + rnd() * 5, 2 + rnd() * 1.3, 2.0 + rnd() * 2.2);
+            5 + rnd() * 4, 2 + rnd() * 1.3, 2.0 + rnd() * 2.2);
     }
-    [[0, 1.5], [Math.PI, 1.5], [.12, 1.75], [Math.PI - .12, 1.75]].forEach(function (pair, i) {
+    // big leaves: below the bloom rim, hanging under the front flowers
+    [[0, 2.05], [Math.PI, 2.05], [.5, 2.2], [Math.PI - .5, 2.2]].forEach(function (pair, i) {
         var g = pair[0], bb = pair[1];
         var ex = .93 * AX * Math.sin(bb) * Math.cos(g);
         var ey = -.93 * AY * Math.cos(bb);
         var ez = .93 * AZ * Math.sin(bb) * Math.sin(g);
         var nz = norm([ex / (AX * AX), ey / (AY * AY), ez / (AZ * AZ)]);
         leaf(50 + ex, CY + ey, ez, [nz[0] * 1.2, nz[1] + .55, nz[2] * .6],
-            11 + (i % 2) * 2, 3.4, 4.2 + i * .3, true);
+            9 + (i % 2) * 2, 3.2, 4.2 + i * .3, true);
     });
 
     // freeze
