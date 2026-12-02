@@ -29,20 +29,20 @@
 
     /* ---- Settings ---- */
     var typingSpeed = num(cfg.typingSpeed, 10, 2000);
-    var startDelay  = num(cfg.startDelay, 0, 30000);
-    var holdDelay   = num(cfg.holdDelay, 0, 30000);
+    var startDelay = num(cfg.startDelay, 0, 30000);
+    var holdDelay = num(cfg.holdDelay, 0, 30000);
     var deleteSpeed = Math.max(12, Math.round(typingSpeed * 0.5));
     var messages = (cfg.messages || []).map(function (m) {
         return typeof m === 'string' ? m : (m && m.text) || '';
     }).filter(function (t) { return t.trim(); });
 
     /* ---- DOM ---- */
-    var left  = el('div', 'gr-text-col');
+    var left = el('div', 'gr-text-col');
     var block = el('div', 'gr-block');
-    var msg   = el('p', 'gr-msg');
+    var msg = el('p', 'gr-msg');
     var ghost = el('span', 'gr-ghost');
     ghost.setAttribute('aria-hidden', 'true');
-    var wrap  = el('span', 'gr-typed-wrap');
+    var wrap = el('span', 'gr-typed-wrap');
     var typed = el('span', 'gr-typed');
     var cursor = el('span', 'gr-cursor');
     cursor.setAttribute('aria-hidden', 'true');
@@ -56,7 +56,7 @@
     }
     left.appendChild(block);
 
-    var art   = el('div', 'gr-art');
+    var art = el('div', 'gr-art');
     var stage = el('div', 'gr-stage');
     var canvas = el('canvas', 'gr-canvas');
     canvas.setAttribute('aria-hidden', 'true');
@@ -103,7 +103,7 @@
         later(350);
     }
     function typerStart() { if (!timer && segs.length && !reduce) later(0); }
-    function typerStop()  { clearTimeout(timer); timer = 0; }
+    function typerStop() { clearTimeout(timer); timer = 0; }
 
     if (reduce) {
         typed.textContent = messages[0] || '';
@@ -130,14 +130,14 @@
 
     var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
     var easeOut = function (p) { return 1 - Math.pow(1 - p, 3); };
-    var easeIO  = function (p) {
+    var easeIO = function (p) {
         return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
     };
     var hex = function (h) {
         return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); });
     };
     var mix = function (a, b, t) {
-        return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
+        return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
     };
     function mulberry32(a) {
         return function () {
@@ -147,16 +147,17 @@
             return ((t ^ t >>> 14) >>> 0) / 4294967296;
         };
     }
-    var norm  = function (a) {
+    var norm = function (a) {
         var l = Math.hypot(a[0], a[1], a[2]) || 1;
-        return [a[0]/l, a[1]/l, a[2]/l];
+        return [a[0] / l, a[1] / l, a[2] / l];
     };
     var cross = function (a, b) {
-        return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+        return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     };
 
     var rnd = mulberry32(CFG.seed), PI2 = Math.PI * 2;
-    var RAMP   = '.:-=+rxtjucnvz*o%&8#BQ@';
+    var rs = mulberry32(CFG.seed + 77);
+    var RAMP = '.:-=+rxtjucnvz*o%&8#BQ@';
     var RAMP_P = "./\\|-_+:;,'`";
     var code = function (b, ramp) {
         ramp = ramp || RAMP;
@@ -165,18 +166,18 @@
     };
     var jit = function (c, a) {
         var f = 1 + (rnd() - .5) * a;
-        return [c[0]*f, c[1]*f, c[2]*f];
+        return [c[0] * f, c[1] * f, c[2] * f];
     };
 
-    var GREEN   = ['#3fbf5f', '#5fe07a', '#86f59a', '#b8ffc8'].map(hex);   // bright, glowing greens
+    var GREEN = ['#3fbf5f', '#5fe07a', '#86f59a', '#b8ffc8'].map(hex);   // bright, glowing greens
     var GREEN_A = [44, 176, 82];      // bud colour range while still green (dark end)
     var GREEN_B = [170, 255, 186];    // bud colour range while still green (light end)
-    var WHITE   = [255, 248, 252];
-    var GOLD    = [hex('#e6b422'), hex('#f5d36b')];
+    var WHITE = [255, 248, 252];
+    var GOLD = [hex('#e6b422'), hex('#f5d36b')];
     var JX = 50, JY = 96;             // junction where stalk, stems and the seed meet
 
     /* ---- Geometry builders ---- */
-    var A = { x:[], y:[], z:[], p:[], t:[], d:[], r:[], g:[], b:[], c:[], k:[] };
+    var A = { x: [], y: [], z: [], p: [], t: [], d: [], r: [], g: [], b: [], c: [], k: [] };
     function addS(x, y, z, par, t0, dur, rgb, ch, k) {
         A.x.push(x); A.y.push(y); A.z.push(z);
         A.p.push(par); A.t.push(t0); A.d.push(dur);
@@ -185,7 +186,7 @@
     }
 
     /* Seed: scattered bright-green characters that coalesce into a small bud outline */
-    var Q = { x0:[], y0:[], z0:[], x1:[], y1:[], z1:[], c:[], j:[] };
+    var Q = { x0: [], y0: [], z0: [], x1: [], y1: [], z1: [], c: [], j: [] };
     (function () {
         var tg = [], tt, w, yy, qi;
         for (var row = 0; row <= 14; row++) {                 // teardrop bud outline
@@ -261,42 +262,42 @@
                 var f = m / (Math.PI / 3), fold = f < .05 || f > .95, rim = v > .96;
                 var br = rim ? .8 : fold ? .6 : .38 + .15 * Math.sin(v * 9 + phi * 3) + .12 * rnd();
                 addS(50 + rv * rh * Math.cos(phi),
-                     APEX_Y + v * (rimY - APEX_Y),
-                     rv * rh * Math.sin(phi),
-                     v, 4.6, 3.0,
-                     jit([150, 150, 162], .2).map(function (c) { return c * br / .6; }),
-                     rim ? 4 + (k & 1) : code(br, RAMP_P),
-                     rim ? 52 : fold ? 46 : 40);
+                    APEX_Y + v * (rimY - APEX_Y),
+                    rv * rh * Math.sin(phi),
+                    v, 4.6, 3.0,
+                    jit([150, 150, 162], .2).map(function (c) { return c * br / .6; }),
+                    rim ? 4 + (k & 1) : code(br, RAMP_P),
+                    rim ? 52 : fold ? 46 : 40);
             }
         }
     }
 
     function leaf(ax, ay, az, d0, len, wid, t0, flat) {
-        var d  = norm(d0);
-        var p1 = norm(cross(d, flat ? [0, 0, 1] : [rnd()-.5, rnd()-.5, rnd()-.5]));
+        var d = norm(d0);
+        var p1 = norm(cross(d, flat ? [0, 0, 1] : [rnd() - .5, rnd() - .5, rnd() - .5]));
         var p2 = cross(d, p1);
         var nv = Math.ceil(len / 1.1);
         for (var k = 0; k <= 5; k++) {
             for (var oi = 0; oi < 2; oi++) {
                 var o = oi === 0 ? 0 : .7;
-                addS(ax - d[0]*k*1.1, ay - d[1]*k*1.1 + o, az - d[2]*k*1.1,
+                addS(ax - d[0] * k * 1.1, ay - d[1] * k * 1.1 + o, az - d[2] * k * 1.1,
                     0, t0, .8, jit(GREEN[1], .2), code(.4), 0);
             }
         }
         for (var a = 0; a <= nv; a++) {
             var vv = a / nv;
             var wv = wid * Math.pow(Math.sin(Math.PI * Math.min(1, vv * .95 + .05)), .8) *
-                     (vv < .08 ? vv / .08 : 1);
+                (vv < .08 ? vv / .08 : 1);
             var nu = Math.max(1, Math.round(wv * 2 / 1.1));
             for (var b = 0; b <= nu; b++) {
                 var u = b / nu * 2 - 1;
                 var lat = u * wv, edge = Math.abs(u) > .85 || a === nv, mid = Math.abs(u) < .12;
                 var ff = .18 * Math.abs(lat);
                 var br = edge ? .85 : mid ? .7 : .35 + .3 * rnd() + .1 * vv;
-                addS(ax + d[0]*len*vv + p1[0]*lat + p2[0]*ff,
-                     ay + d[1]*len*vv + p1[1]*lat + p2[1]*ff + .22*len*vv*vv,
-                     az + d[2]*len*vv + p1[2]*lat + p2[2]*ff,
-                     vv, t0, 1.2, jit(mix(GREEN[0], GREEN[3], br), .2), code(br), 0);
+                addS(ax + d[0] * len * vv + p1[0] * lat + p2[0] * ff,
+                    ay + d[1] * len * vv + p1[1] * lat + p2[1] * ff + .22 * len * vv * vv,
+                    az + d[2] * len * vv + p1[2] * lat + p2[2] * ff,
+                    vv, t0, 1.2, jit(mix(GREEN[0], GREEN[3], br), .2), code(br), 0);
             }
         }
     }
@@ -305,8 +306,16 @@
     var N = CFG.roses, AX = 38, AY = 22, AZ = 34, CY = 56, BMAX = 1.8;
     var LAY = 4, CNT = [3, 3, 6, 6], AO = [.5, .9, 1.25, 1.5], AC = [.05, .1, .18, .24];
     var roses = [];
-    var RP = { xm:[], ym:[], zm:[], d:[], x0:[], y0:[], z0:[], x1:[], y1:[], z1:[],
-               r:[], g:[], b:[], c:[], v:[], w:[], tc:[] };
+    var RP = {
+        xm: [], ym: [], zm: [], d: [], x0: [], y0: [], z0: [], x1: [], y1: [], z1: [],
+        r: [], g: [], b: [], c: [], v: [], w: [], tc: []
+    };
+    var SM = { x: [], y: [], z: [], c: [], r: [], g: [], b: [] };
+
+    function addStamen(x, y, z, ch, rgb) {
+        SM.x.push(x); SM.y.push(y); SM.z.push(z); SM.c.push(ch);
+        SM.r.push(rgb[0]); SM.g.push(rgb[1]); SM.b.push(rgb[2]);
+    }
 
     for (var i = 0; i < N; i++) {
         var bb = Math.acos(1 - (1 - Math.cos(BMAX)) * (i + .5) / N);
@@ -314,16 +323,16 @@
         var ex = AX * Math.sin(bb) * Math.cos(gg);
         var ey = -AY * Math.cos(bb);
         var ez = AZ * Math.sin(bb) * Math.sin(gg);
-        var nz = norm([ex/(AX*AX), ey/(AY*AY), ez/(AZ*AZ)]);
-        var bx = cross([0,-1,0], nz);
-        bx = Math.hypot(bx[0],bx[1],bx[2]) < .1 ? [1,0,0] : norm(bx);
+        var nz = norm([ex / (AX * AX), ey / (AY * AY), ez / (AZ * AZ)]);
+        var bx = cross([0, -1, 0], nz);
+        bx = Math.hypot(bx[0], bx[1], bx[2]) < .1 ? [1, 0, 0] : norm(bx);
         var by = cross(nz, bx);
-        var pal = CFG.palettes[[0,0,5,1,1,3,5,2,4][Math.floor(rnd()*9)%9] % CFG.palettes.length].map(hex);
-        var R  = (8.2 + rnd()*1.6) * Math.sqrt(19/N) * 1.25;
+        var pal = CFG.palettes[[0, 0, 5, 1, 1, 3, 5, 2, 4][Math.floor(rnd() * 9) % 9] % CFG.palettes.length].map(hex);
+        var R = (8.2 + rnd() * 1.6) * Math.sqrt(19 / N) * 1.25;
         var Rb = R * .76;
         var bn = bb / BMAX;                                   // 0 = top centre, 1 = outer rim
         var rose = {
-            p: [50+ex, CY+ey, ez],
+            p: [50 + ex, CY + ey, ez],
             bx: bx, by: by, bz: nz,
             bb: bb,
             bud: 0, pink: 0, t0: 0, white: false,
@@ -333,36 +342,36 @@
         for (var l = 0; l < LAY; l++) {
             var a0 = RP.x0.length;
             for (var q = 0; q < CNT[l]; q++) {
-                var phi = q/CNT[l]*PI2 + (l % 2) * (Math.PI / CNT[l]) + l*.17 + rnd()*.15;
-                var Lp  = Rb * (.55 + .17*l);
-                var half= Lp * (l < 2 ? .34 : .3);
-                var r0  = Rb * (.03 + .03*l);
-                var curl= l < 2 ? .12 : .45 + .1*l;
-                var nv  = Math.max(5, Math.round(Lp / .6));
-                var nu  = Math.max(4, Math.round(2*half / .6));
+                var phi = q / CNT[l] * PI2 + (l % 2) * (Math.PI / CNT[l]) + l * .17 + rnd() * .15;
+                var Lp = Rb * (.55 + .17 * l);
+                var half = Lp * (l < 2 ? .34 : .3);
+                var r0 = Rb * (.03 + .03 * l);
+                var curl = l < 2 ? .12 : .45 + .1 * l;
+                var nv = Math.max(5, Math.round(Lp / .6));
+                var nu = Math.max(4, Math.round(2 * half / .6));
                 for (var a = 0; a < nv; a++) {
-                    var v = Math.min(1, (a+.5+(rnd()-.5)*.5)/nv);
-                    var wv  = half * (.15 + .85 * Math.sin(Math.PI * Math.pow(v, .72)));   // pointed lily petal
+                    var v = Math.min(1, (a + .5 + (rnd() - .5) * .5) / nv);
+                    var wv = half * (.15 + .85 * Math.sin(Math.PI * Math.pow(v, .72)));   // pointed lily petal
                     for (var b = 0; b < nu; b++) {
-                        var u = (b+.5+(rnd()-.5)*.5)/nu * 2 - 1;
+                        var u = (b + .5 + (rnd() - .5) * .5) / nu * 2 - 1;
                         var lat = u * wv;
                         var geo = function (al, ck) {
                             var a2 = al + curl * ck * v * .6;
-                            var rad = r0 + Lp * v * Math.sin(a2) * (1 - .3*u*u*(l<3?1:.3));
+                            var rad = r0 + Lp * v * Math.sin(a2) * (1 - .3 * u * u * (l < 3 ? 1 : .3));
                             return [
-                                rad*Math.cos(phi) - lat*Math.sin(phi),
-                                rad*Math.sin(phi) + lat*Math.cos(phi),
-                                Lp*v*Math.cos(a2) + .07*lat*lat + (l>1?.3:.1)*v*v*v*Math.sin(u*4+phi*2)
+                                rad * Math.cos(phi) - lat * Math.sin(phi),
+                                rad * Math.sin(phi) + lat * Math.cos(phi),
+                                Lp * v * Math.cos(a2) + .07 * lat * lat + (l > 1 ? .3 : .1) * v * v * v * Math.sin(u * 4 + phi * 2)
                             ];
                         };
-                        var o  = geo(AO[l], 1), c = geo(AC[l], .3), md = geo((AO[l]+AC[l])/2, .65);
-                        var tc = clamp01(.26 + .5*v + .14*l/3 + (rnd()-.5)*.12 + .05*Math.cos(u*7));
+                        var o = geo(AO[l], 1), c = geo(AC[l], .3), md = geo((AO[l] + AC[l]) / 2, .65);
+                        var tc = clamp01(.26 + .5 * v + .14 * l / 3 + (rnd() - .5) * .12 + .05 * Math.cos(u * 7));
                         var edge = Math.abs(u) > .86 || v > .9;
-                        var rgb = tc < .5 ? mix(pal[0], pal[1], tc*2) : mix(pal[1], pal[2], (tc-.5)*2);
+                        var rgb = tc < .5 ? mix(pal[0], pal[1], tc * 2) : mix(pal[1], pal[2], (tc - .5) * 2);
                         RP.xm.push(md[0]); RP.ym.push(md[1]); RP.zm.push(md[2]);
                         RP.d.push(l * .22 + q * .04);
-                        RP.x0.push(c[0]);  RP.y0.push(c[1]);  RP.z0.push(c[2]);
-                        RP.x1.push(o[0]);  RP.y1.push(o[1]);  RP.z1.push(o[2]);
+                        RP.x0.push(c[0]); RP.y0.push(c[1]); RP.z0.push(c[2]);
+                        RP.x1.push(o[0]); RP.y1.push(o[1]); RP.z1.push(o[2]);
                         RP.r.push(rgb[0]); RP.g.push(rgb[1]); RP.b.push(rgb[2]);
                         RP.c.push(code(tc + (edge ? .1 : 0)));
                         RP.v.push(v);
@@ -373,31 +382,50 @@
             }
             rose.lay.push([a0, RP.x0.length]);
         }
+        // stamens: only outer (front-facing) blooms; 1-2 long filaments that arc outward
+        var sm0 = SM.x.length;
+        if (bn > .5 && rs() < .45) {
+            for (var smK = 0; smK < 1; smK++) {
+                var smAng = rs() * PI2;
+                var smBend = .45 + rs() * .25;
+                var smLen = Rb * (1.5 + rs() * .4);
+                var smN = Math.max(6, Math.ceil(smLen / .6));
+                for (var smJ = 1; smJ <= smN; smJ++) {
+                    var smT = smJ / smN;
+                    var smLat = smBend * smLen * smT * smT;
+                    var smX = Math.cos(smAng) * smLat, smY = Math.sin(smAng) * smLat;
+                    var smZ = smLen * smT * (1 - .25 * smT);
+                    if (smJ < smN) addStamen(smX, smY, smZ, 1, mix(GOLD[0], GOLD[1], smT));
+                    else addStamen(smX, smY, smZ, RAMP.length - 1, [255, 226, 90]);
+                }
+            }
+        }
+        rose.sm = [sm0, SM.x.length];
         roses.push(rose);
 
         // stem (grows out of the junction) + side twig with a leaf
-        var B = [rose.p[0]-nz[0]*R*.5, rose.p[1]-nz[1]*R*.5, rose.p[2]-nz[2]*R*.5];
+        var B = [rose.p[0] - nz[0] * R * .5, rose.p[1] - nz[1] * R * .5, rose.p[2] - nz[2] * R * .5];
         var F = [JX, JY, 0];
-        var M = [(F[0]+B[0])/2+(rnd()-.5)*5, (F[1]+B[1])/2, (F[2]+B[2])/2+(rnd()-.5)*5];
-        var nn = Math.ceil(Math.hypot(B[0]-F[0], B[1]-F[1], B[2]-F[2]));
+        var M = [(F[0] + B[0]) / 2 + (rnd() - .5) * 5, (F[1] + B[1]) / 2, (F[2] + B[2]) / 2 + (rnd() - .5) * 5];
+        var nn = Math.ceil(Math.hypot(B[0] - F[0], B[1] - F[1], B[2] - F[2]));
         var st0 = 1.5 + bn * .9 + rnd() * .2;
         for (var s = 0; s <= nn; s++) {
-            var u = s/nn, w = 1-u;
+            var u = s / nn, w = 1 - u;
             for (var oi = 0; oi < 3; oi++) {
                 var off = oi === 0 ? -.7 : (oi === 1 ? 0 : .7);
-                addS(w*w*F[0]+2*w*u*M[0]+u*u*B[0]+off,
-                     w*w*F[1]+2*w*u*M[1]+u*u*B[1],
-                     w*w*F[2]+2*w*u*M[2]+u*u*B[2]+(rnd()-.5)*.8,
-                     u, st0, 1.5, jit(mix(GREEN[1], GREEN[2], rnd()), .3), code(.3+rnd()*.4), 0);
+                addS(w * w * F[0] + 2 * w * u * M[0] + u * u * B[0] + off,
+                    w * w * F[1] + 2 * w * u * M[1] + u * u * B[1],
+                    w * w * F[2] + 2 * w * u * M[2] + u * u * B[2] + (rnd() - .5) * .8,
+                    u, st0, 1.5, jit(mix(GREEN[1], GREEN[2], rnd()), .3), code(.3 + rnd() * .4), 0);
             }
         }
         if (rnd() < .6) {
             var tu = .5 + rnd() * .15, tw = 1 - tu;
-            var TX = tw*tw*F[0]+2*tw*tu*M[0]+tu*tu*B[0];
-            var TY = tw*tw*F[1]+2*tw*tu*M[1]+tu*tu*B[1];
-            var TZ = tw*tw*F[2]+2*tw*tu*M[2]+tu*tu*B[2];
-            leaf(TX, TY, TZ, [(TX - 50) * .06 + (rnd()-.5) * .7, -.55 - rnd() * .4, (rnd()-.5) * .7],
-                 4 + rnd() * 3, 1.1 + rnd() * .8, st0 + .6, false);
+            var TX = tw * tw * F[0] + 2 * tw * tu * M[0] + tu * tu * B[0];
+            var TY = tw * tw * F[1] + 2 * tw * tu * M[1] + tu * tu * B[1];
+            var TZ = tw * tw * F[2] + 2 * tw * tu * M[2] + tu * tu * B[2];
+            leaf(TX, TY, TZ, [(TX - 50) * .06 + (rnd() - .5) * .7, -.55 - rnd() * .4, (rnd() - .5) * .7],
+                4 + rnd() * 3, 1.1 + rnd() * .8, st0 + .6, false);
         }
         rose.bud = st0 + .7;                                   // closed green bud appears once its stem has arrived
     }
@@ -417,23 +445,23 @@
 
     // foliage
     for (var i = 0; i < 72; i++) {
-        var bb = .3 + rnd()*2, gg = rnd()*PI2;
-        var ex = .8*AX*Math.sin(bb)*Math.cos(gg);
-        var ey = -.8*AY*Math.cos(bb);
-        var ez = .8*AZ*Math.sin(bb)*Math.sin(gg);
-        var nz = norm([ex/(AX*AX), ey/(AY*AY), ez/(AZ*AZ)]);
-        leaf(50+ex, CY+ey, ez,
-             [nz[0]+(rnd()-.5)*.6, nz[1]+.25+(rnd()-.5)*.4, nz[2]+(rnd()-.5)*.6],
-             6+rnd()*5, 2+rnd()*1.3, 2.0 + rnd()*2.2);
+        var bb = .3 + rnd() * 2, gg = rnd() * PI2;
+        var ex = .8 * AX * Math.sin(bb) * Math.cos(gg);
+        var ey = -.8 * AY * Math.cos(bb);
+        var ez = .8 * AZ * Math.sin(bb) * Math.sin(gg);
+        var nz = norm([ex / (AX * AX), ey / (AY * AY), ez / (AZ * AZ)]);
+        leaf(50 + ex, CY + ey, ez,
+            [nz[0] + (rnd() - .5) * .6, nz[1] + .25 + (rnd() - .5) * .4, nz[2] + (rnd() - .5) * .6],
+            6 + rnd() * 5, 2 + rnd() * 1.3, 2.0 + rnd() * 2.2);
     }
-    [[0,1.5],[Math.PI,1.5],[.12,1.75],[Math.PI-.12,1.75]].forEach(function (pair, i) {
+    [[0, 1.5], [Math.PI, 1.5], [.12, 1.75], [Math.PI - .12, 1.75]].forEach(function (pair, i) {
         var g = pair[0], bb = pair[1];
-        var ex = .93*AX*Math.sin(bb)*Math.cos(g);
-        var ey = -.93*AY*Math.cos(bb);
-        var ez = .93*AZ*Math.sin(bb)*Math.sin(g);
-        var nz = norm([ex/(AX*AX), ey/(AY*AY), ez/(AZ*AZ)]);
-        leaf(50+ex, CY+ey, ez, [nz[0]*1.2, nz[1]+.55, nz[2]*.6],
-             11+(i%2)*2, 3.4, 4.2 + i*.3, true);
+        var ex = .93 * AX * Math.sin(bb) * Math.cos(g);
+        var ey = -.93 * AY * Math.cos(bb);
+        var ez = .93 * AZ * Math.sin(bb) * Math.sin(g);
+        var nz = norm([ex / (AX * AX), ey / (AY * AY), ez / (AZ * AZ)]);
+        leaf(50 + ex, CY + ey, ez, [nz[0] * 1.2, nz[1] + .55, nz[2] * .6],
+            11 + (i % 2) * 2, 3.4, 4.2 + i * .3, true);
     });
 
     // freeze
@@ -457,6 +485,9 @@
     var RV = Uint8Array.from(RP.v, function (x) { return Math.round(x * 255); });
     var RT = Uint8Array.from(RP.tc, function (x) { return Math.round(x * 255); });
     var RW = Uint8Array.from(RP.w);
+    var MX = Float32Array.from(SM.x), MY = Float32Array.from(SM.y), MZ = Float32Array.from(SM.z);
+    var MC = Uint8Array.from(SM.c);
+    var MR = Uint8ClampedArray.from(SM.r), MG = Uint8ClampedArray.from(SM.g), MB = Uint8ClampedArray.from(SM.b);
 
     /* ---- Layout / render ---- */
     var W = 0, H = 0, dpr = 1, S = 1, ox = 0, oy = 0, cw = 6, chh = 8, cols = 0, rows = 0, fontStr = '';
@@ -523,9 +554,9 @@
                 var wx = Math.sin(tms * .007 + QJ[qi] * 3) * jt;
                 var wy = Math.cos(tms * .006 + QJ[qi] * 5) * jt;
                 plot(QX0[qi] + (QX1[qi] - QX0[qi]) * ne + wx,
-                     QY0[qi] + (QY1[qi] - QY0[qi]) * ne + wy,
-                     QZ0[qi] + (QZ1[qi] - QZ0[qi]) * ne,
-                     QC[qi], 150, 255, 176, 0, c, s);
+                    QY0[qi] + (QY1[qi] - QY0[qi]) * ne + wy,
+                    QZ0[qi] + (QZ1[qi] - QZ0[qi]) * ne,
+                    QC[qi], 150, 255, 176, 0, c, s);
             }
         }
 
@@ -554,9 +585,9 @@
                     var wa = (1 - e) * (1 - 2 * e);
                     var wb = 4 * e * (1 - e);
                     var wc = e * (2 * e - 1);
-                    var lx = (X0[i]*wa + XM[i]*wb + X1[i]*wc) * bud;
-                    var ly = (Y0[i]*wa + YM[i]*wb + Y1[i]*wc) * bud;
-                    var lz = (Z0[i]*wa + ZM[i]*wb + Z1[i]*wc) * bud;
+                    var lx = (X0[i] * wa + XM[i] * wb + X1[i] * wc) * bud;
+                    var ly = (Y0[i] * wa + YM[i] * wb + Y1[i] * wc) * bud;
+                    var lz = (Z0[i] * wa + ZM[i] * wb + Z1[i] * wc) * bud;
 
                     // colour: bright green first, pink spreads from the petal tips inward
                     var tcv = RT[i] / 255;
@@ -578,6 +609,18 @@
                         p[1] + lx * bx[1] + ly * by[1] + lz * bz[1],
                         p[2] + lx * bx[2] + ly * by[2] + lz * bz[2],
                         RC[i], cr, cg, cb, 0, c, s);
+                }
+            }
+            // stamens grow out as the bloom opens
+            var sq = clamp01((T - R.t0 - .5) / 1.6);
+            var sk = bud * (sq * sq * (3 - 2 * sq));
+            if (sk > 0) {
+                for (var mi = R.sm[0]; mi < R.sm[1]; mi++) {
+                    var mx = MX[mi] * sk, my = MY[mi] * sk, mz = MZ[mi] * sk;
+                    plot(p[0] + mx * bx[0] + my * by[0] + mz * bz[0],
+                        p[1] + mx * bx[1] + my * by[1] + mz * bz[1],
+                        p[2] + mx * bx[2] + my * by[2] + mz * bz[2],
+                        MC[mi], MR[mi], MG[mi], MB[mi], 0, c, s);
                 }
             }
         }
@@ -632,11 +675,11 @@
         if (!w || !h) return;
         W = w; H = h;
         dpr = Math.min(2, window.devicePixelRatio || 1);
-        canvas.width  = Math.round(W * dpr);
+        canvas.width = Math.round(W * dpr);
         canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        S  = Math.min(W * .94 / 96, H * .78 / 100);
+        S = Math.min(W * .94 / 96, H * .78 / 100);
         ox = W / 2 - 50 * S;
         oy = H * .06 - 18 * S + Math.max(0, (H * .78 - 102 * S) / 2);
 
@@ -648,7 +691,7 @@
         rows = Math.ceil(H / chh) + 2;
         var n = cols * rows;
         ZO = new Float32Array(n); ZS = new Float32Array(n);
-        CO = new Uint8Array(n);   CS = new Uint8Array(n);
+        CO = new Uint8Array(n); CS = new Uint8Array(n);
         RO = new Uint8ClampedArray(n); GO = new Uint8ClampedArray(n); BO = new Uint8ClampedArray(n);
         RS = new Uint8ClampedArray(n); GS = new Uint8ClampedArray(n); BS = new Uint8ClampedArray(n);
         AS = new Uint8Array(n);
