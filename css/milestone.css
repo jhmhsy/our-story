@@ -1,90 +1,184 @@
-/* milestone1.css - Immersive full-section background milestone display.
-   Scoped to #milestones.section--milestones and .ms1-*. */
+/* milestone.css - Full-section milestone display. Scoped to #milestones.section--milestones and .ms1-*.
+   Per-type colours arrive as CSS variables set by milestone.js on each .ms1-item:
+   --ms1-a / --ms1-b (gradient), --ms1-ink (badge text), --ms1-glow (soft tint), --ms1-img (optional photo). */
 
 #milestones.section--milestones {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 0;
   overflow: hidden;
   position: relative;
+  background: #1a0a14;
 }
 
 #milestones .ms1-item {
   position: relative;
+  box-sizing: border-box;
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  background-color: var(--ms1-b, #1a0a14);
+  background-image: var(
+    --ms1-img,
+    linear-gradient(135deg, var(--ms1-a), var(--ms1-b))
+  );
   background-size: cover;
   background-position: center;
-  background-attachment: fixed;
 }
 
-#milestones .ms1-item::before {
-  content: '';
+/* readability layer + soft type-coloured glow behind the text */
+#milestones .ms1-item::before,
+#milestones .ms1-item::after {
+  content: "";
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+}
+#milestones .ms1-item::before {
+  z-index: 1;
   background: linear-gradient(
     180deg,
-    rgba(11, 6, 16, 0.3) 0%,
-    rgba(11, 6, 16, 0.5) 50%,
-    rgba(11, 6, 16, 0.7) 100%
+    rgba(11, 6, 16, 0.35) 0%,
+    rgba(11, 6, 16, 0.55) 50%,
+    rgba(11, 6, 16, 0.75) 100%
   );
+}
+#milestones .ms1-item--plain::before {
+  background: rgba(11, 6, 16, 0.5);
+}
+#milestones .ms1-item::after {
   z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    var(--ms1-glow),
+    transparent 62%
+  );
 }
 
 #milestones .ms1-content {
   position: relative;
   z-index: 2;
+  box-sizing: border-box;
+  width: 100%;
   max-width: 800px;
   padding: 40px 24px;
   text-align: center;
-  color: var(--section-text, #f5e6f0);
+  color: #fff;
 }
 
+/* ---- Type badge ---- */
 #milestones .ms1-badge {
-  display: inline-block;
-  padding: 8px 20px;
-  border-radius: 999px;
-  font: 600 14px/1 "Segoe UI", Tahoma, Verdana, sans-serif;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px 8px 14px;
   margin-bottom: 24px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--ms1-a), var(--ms1-b));
+  color: var(--ms1-ink);
+  font:
+    700 15px/1 "Segoe UI",
+    Tahoma,
+    Verdana,
+    sans-serif;
+  letter-spacing: 0.02em;
+  box-shadow:
+    0 6px 20px var(--ms1-glow),
+    0 2px 6px rgba(0, 0, 0, 0.3);
+}
+#milestones .ms1-badge__emoji {
+  font-size: 20px;
+  line-height: 1;
 }
 
-#milestones .ms1-badge.anniversary { background: linear-gradient(135deg, #ff7aa8, #e5457f); color: #fff; }
-#milestones .ms1-badge.birthday { background: linear-gradient(135deg, #ffd36b, #ff9f1c); color: #1a1a1a; }
-#milestones .ms1-badge.custom { background: linear-gradient(135deg, #6bd0ff, #3ab8f5); color: #fff; }
+/* "Today" chip, shown only on the day itself */
+#milestones .ms1-today {
+  display: inline-block;
+  margin: 0 0 24px 10px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font:
+    700 14px/1 "Segoe UI",
+    Tahoma,
+    Verdana,
+    sans-serif;
+  color: #fff;
+}
 
+/* ---- Text ---- */
 #milestones .ms1-title {
   margin: 0 0 12px;
-  font: 700 clamp(36px, 6vw, 64px)/1.1 "Caveat", "Segoe Script", cursive;
-/* Flip clock container */
-#milestones .ms1-clock-wrap {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 16px;
-  padding: 24px 32px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  font:
+    700 clamp(36px, 6vw, 64px) / 1.1 "Caveat",
+    "Segoe Script",
+    cursive;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+#milestones .ms1-date {
+  margin: 0 0 8px;
+  font:
+    600 clamp(18px, 2.5vw, 24px) / 1.3 "Segoe UI",
+    Tahoma,
+    Verdana,
+    sans-serif;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+}
+#milestones .ms1-note {
+  max-width: 600px;
+  margin: 0 auto 28px;
+  font:
+    500 clamp(22px, 2.6vw, 28px) / 1.3 "Caveat",
+    "Segoe Script",
+    cursive;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+#milestones .ms1-since {
+  margin: 0 0 4px;
+  font:
+    600 15px/1.2 "Segoe UI",
+    Tahoma,
+    Verdana,
+    sans-serif;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 }
 
+/* ---- Flip clock ---- */
+#milestones .ms1-clock-wrap {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding: 22px 28px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
 #milestones .ms1-clock-wrap .ac-timer-row {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-
 #milestones .ms1-clock-wrap .ac-card {
   --ac-card-w: 56px;
   --ac-card-h: 72px;
@@ -94,16 +188,15 @@
   --ac-bg-bottom: linear-gradient(180deg, #fff4e2, #ffeccf);
   --ac-text: #5b2a45;
   --ac-split-line: rgba(120, 20, 70, 0.35);
-  --ac-shadow: 0 4px 14px rgba(120, 20, 70, 0.18);
+  --ac-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
 }
-
 #milestones .ms1-clock-wrap .ac-label {
-  font-size: 10px;
-  color: #9c1f58;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  display: block; /* anniversary.css hides labels on small screens; here they sit on a dark panel */
+  font-size: 11px;
+  color: #fff;
+  text-transform: none;
+  letter-spacing: 0.02em;
 }
-
 #milestones .ms1-clock-wrap .ac-separator {
   width: 12px;
   height: var(--ac-card-h);
@@ -111,70 +204,87 @@
 #milestones .ms1-clock-wrap .ac-separator__dot {
   width: 6px;
   height: 6px;
-  background: #c2185b;
   margin: 4px 0;
+  background: #fff;
 }
 
-/* Navigation dots */
+/* ---- Side dots ---- */
 #milestones .ms1-nav {
   position: fixed;
   right: 32px;
   top: 50%;
-  transform: translateY(-50%);
+  z-index: 50;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  z-index: 50;
+  transform: translateY(-50%);
+  opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s 0.3s;
 }
-
+#milestones .ms1-nav.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s;
+}
 #milestones .ms1-nav__dot {
   width: 14px;
   height: 14px;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.7);
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.4);
-  border: 2px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
   cursor: pointer;
-  pointer-events: all;
-  transition: all 0.3s ease;
-  opacity: 0.7;
+  opacity: 0.8;
+  pointer-events: auto;
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease,
+    background 0.3s ease;
 }
-
 #milestones .ms1-nav__dot:hover,
 #milestones .ms1-nav__dot.active {
   background: #fff;
   border-color: #fff;
-  transform: scale(1.3);
   opacity: 1;
-  box-shadow: 0 0 16px rgba(255, 255, 255, 0.6);
+  transform: scale(1.3);
+}
+#milestones .ms1-nav__dot:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
 }
 
-/* Dark mode adjustments */
+/* ---- Dark mode ---- */
 [data-theme="dark"] #milestones .ms1-clock-wrap .ac-card {
   --ac-bg-top: linear-gradient(180deg, var(--bg-surface), var(--bg-elevated));
   --ac-bg-bottom: linear-gradient(180deg, var(--bg-elevated), var(--bg-deep));
   --ac-text: var(--text-primary);
   --ac-split-line: rgba(0, 0, 0, 0.55);
-  --ac-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
 }
-
-[data-theme="dark"] #milestones .ms1-clock-wrap .ac-label {
-  color: var(--accent-rose);
-}
-
-[data-theme="dark"] #milestones .ms1-clock-wrap .ac-separator__dot {
-  background: var(--accent-rose);
-}
-
 [data-theme="dark"] #milestones .ms1-clock-wrap {
   background: rgba(0, 0, 0, 0.3);
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
-/* Mobile */
+/* ---- Mobile ---- */
 @media (max-width: 900px) {
+  #milestones .ms1-item {
+    padding-bottom: var(
+      --nav-space,
+      0px
+    ); /* keep content above the bottom nav bar */
+  }
   #milestones .ms1-nav {
-    right: 16px;
+    right: 12px;
+  }
+  #milestones .ms1-clock-wrap {
+    padding: 16px 14px;
   }
   #milestones .ms1-clock-wrap .ac-card {
     --ac-card-w: 42px;
@@ -190,7 +300,6 @@
     height: 4px;
   }
 }
-
 @media (max-width: 420px) {
   #milestones .ms1-clock-wrap .ac-card {
     --ac-card-w: 34px;
@@ -207,24 +316,13 @@
   }
 }
 
-/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  #milestones .ms1-clock-wrap .ac-card.is-flipping .ac-flap { visibility: hidden; animation: none; }
-}
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-}
-
-#milestones .ms1-date {
-  margin: 0 0 8px;
-  font: 600 clamp(18px, 2.5vw, 24px)/1.3 "Segoe UI", Tahoma, Verdana, sans-serif;
-  opacity: 0.9;
-}
-
-#milestones .ms1-note {
-  margin: 0 0 32px;
-  font: 500 clamp(16px, 2vw, 20px)/1.5 "Caveat", "Segoe Script", cursive;
-  opacity: 0.85;
-  max-width: 600px;
-  margin-left: auto;
-  margin-right: auto;
+  #milestones .ms1-nav,
+  #milestones .ms1-nav__dot {
+    transition: none;
+  }
+  #milestones .ms1-clock-wrap .ac-card.is-flipping .ac-flap {
+    visibility: hidden;
+    animation: none;
+  }
 }
