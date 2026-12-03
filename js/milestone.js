@@ -234,7 +234,7 @@
        CELEBRATION - gentle confetti rain over the whole site
        ============================================================ */
     function celebrationKey(item) {
-        return 'ms1-celebrated-' + (item.id != null ? item.id : item.title) + '-' + new Date().toDateString();
+        return 'ms1-celebrated-' + (item.id || item.title) + '-' + new Date().toDateString();
     }
     function hasCelebratedToday(item) {
         try { return sessionStorage.getItem(celebrationKey(item)) === '1'; } catch (e) { return false; }

@@ -205,10 +205,12 @@
             align-items: flex-start;
             gap: 12px;
         }
-        .item--compact > div:last-child {
+
+        .item--compact>div:last-child {
             flex: 1;
             min-width: 0;
         }
+
         .thumb-sm {
             display: block;
             width: 56px;
@@ -218,34 +220,42 @@
             object-fit: cover;
             flex-shrink: 0;
         }
+
         .thumb-sm.thumb--empty {
             display: grid;
             place-items: center;
             font-size: 24px;
         }
+
         .song-row {
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
             margin-bottom: 8px;
         }
-        .song-row > * {
+
+        .song-row>* {
             flex: 1 1 160px;
         }
+
         .btn-sm {
             padding: 6px 12px;
             font-size: 13px;
         }
+
         .card.item--compact {
             padding: 12px;
         }
+
         .card.item--compact .actions {
             margin-top: 8px;
         }
+
         .card.item--compact label {
             margin-top: 6px;
             font-size: 12px;
         }
+
         .card.item--compact input[type="text"],
         .card.item--compact textarea {
             padding: 8px 10px;
@@ -984,60 +994,46 @@
                     ])
                 ]);
             }
+            var MS_TYPES = [
+                { value: 'anniversary', label: '💍 Anniversary', color: '#e5457f' },
+                { value: 'birthday', label: '🎂 Birthday', color: '#ff9f1c' },
+                { value: 'beach', label: '🏖️ Beach trip', color: '#00838f' },
+                { value: 'safari', label: '🦁 Safari adventure', color: '#8d6e63' },
+                { value: 'coffee', label: '☕ Coffee date', color: '#6d4c41' },
+                { value: 'international', label: '✈️ International trip', color: '#3949ab' },
+                { value: 'hiking', label: '🥾 Hiking trip', color: '#2e7d32' },
+                { value: 'concert', label: '🎵 Concert / festival', color: '#8e24aa' },
+                { value: 'movie', label: '🎬 Movie night', color: '#ffa000' },
+                { value: 'picnic', label: '🧺 Picnic date', color: '#558b2f' },
+                { value: 'custom', label: '✨ Special moment', color: '#1e88e5' }
+            ];
+
             function milestoneCard(list, m, i) {
                 var photo = m.image
                     ? h('img', { class: 'thumb-sm', alt: '', src: previewSrc(m.image) })
                     : h('div', { class: 'thumb-sm thumb--empty', text: '📸' });
-                
-                // Type selector with themed styling matching live badge colors
-                var typeSelect = h('select', { 
-                    'aria-label': 'Milestone type',
-                    class: 'ms-type-select',
-                    style: 'appearance:none; padding:10px 40px 10px 12px; border:2px solid transparent; border-radius:12px; font:inherit; background:#fff; cursor:pointer; transition:border-color 0.2s, box-shadow 0.2s;'
+
+                var typeSelect = h('select', { 'aria-label': 'Milestone type', style: 'width:100%; padding:8px 10px; border-width:2px; border-style:solid; border-radius:10px; background:#fff; color:#6b2040; font:inherit; cursor:pointer' });
+                MS_TYPES.forEach(function (opt) {
+                    var o = h('option', { value: opt.value }, opt.label);
+                    if (opt.value === m.type) o.selected = true;
+                    typeSelect.appendChild(o);
                 });
-                
-                // Type options with color indicators
-                var typeOptions = [
-                    { value: 'anniversary', label: '💕 Anniversary', gradient: 'linear-gradient(135deg, #ff7aa8, #e5457f)' },
-                    { value: 'birthday', label: '🎂 Birthday', gradient: 'linear-gradient(135deg, #ffd36b, #ff9f1c)' },
-                    { value: 'custom', label: '✨ Special', gradient: 'linear-gradient(135deg, #6bd0ff, #3ab8f5)' }
-                ];
-                
-                typeOptions.forEach(function (opt) {
-                    var option = h('option', { value: opt.value }, opt.label);
-                    if (opt.value === m.type) option.selected = true;
-                    typeSelect.appendChild(option);
-                });
-                
-                // Dynamic border color based on selected type
-                function updateTypeStyle() {
-                    var selected = typeOptions.find(function (o) { return o.value === typeSelect.value; });
-                    if (selected) {
-                        typeSelect.style.borderColor = 'transparent';
-                        typeSelect.style.backgroundImage = selected.gradient;
-                        typeSelect.style.color = selected.value === 'birthday' ? '#1a1a1a' : '#fff';
-                        typeSelect.style.backgroundClip = 'padding-box';
-                    }
+                function paintType() {
+                    var cur = MS_TYPES.filter(function (t) { return t.value === typeSelect.value; })[0];
+                    typeSelect.style.borderColor = cur ? cur.color : 'rgba(229,69,127,0.3)';
                 }
-                
-                // Initial style
-                updateTypeStyle();
-                
-                // Custom dropdown arrow using background
-                typeSelect.style.backgroundImage = typeSelect.style.backgroundImage + ', url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23fff\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpolyline points=\'6 9 12 15 18 9\'%3E%3C/polyline%3E%3C/svg%3E")';
-                typeSelect.style.backgroundRepeat = 'no-repeat';
-                typeSelect.style.backgroundPosition = 'right 12px center';
-                typeSelect.style.backgroundSize = '16px 16px';
-                
-                typeSelect.addEventListener('change', function () { 
-                    m.type = typeSelect.value; 
-                    updateTypeStyle();
-                    markDirty(); 
+                paintType();
+                typeSelect.addEventListener('change', function () {
+                    m.type = typeSelect.value;
+                    paintType();
+                    markDirty();
                 });
-                
+
                 var recurCb = h('input', { type: 'checkbox' });
                 recurCb.checked = !!m.recurring;
                 recurCb.addEventListener('change', function () { m.recurring = recurCb.checked; markDirty(); });
+
                 return h('div', { class: 'card item item--compact' }, [
                     h('div', null, [photo]),
                     h('div', { style: 'flex:1; min-width:0' }, [
@@ -1047,11 +1043,7 @@
                         ]),
                         h('div', { class: 'song-row' }, [
                             h('div', null, [h('label', { text: 'Type' }), typeSelect]),
-                            h('div', null, [h('label', { class: 'remember' }), recurCb, 'Recurring (yearly)'])
-                        ]),
-                        h('div', { class: 'row' }, [
-                            h('div', null, [h('label', { text: 'ID' }), h('input', { type: 'text', value: m.id, readonly: true, style: 'background:#f5eef5; color:#999; font-size:12px; cursor:default' })]),
-                            h('div', null, [h('label', { text: 'Photo' }), m.image ? h('span', { style: 'display:block; padding:8px 10px; background:#fff; border:2px solid rgba(229,69,127,0.3); border-radius:12px; color:#666; font-size:13px' }, 'Has image') : h('span', { style: 'display:block; padding:8px 10px; background:#fff; border:2px solid rgba(229,69,127,0.3); border-radius:12px; color:#b44a78; font-size:13px' }, 'No photo')])
+                            h('label', { class: 'remember' }, [recurCb, 'Recurring (yearly)'])
                         ]),
                         h('div', { class: 'actions' }, [
                             fileButton(m.image ? 'Replace photo' : 'Add photo', false, function (files) {
@@ -1392,7 +1384,7 @@
                 root.appendChild(h('button', {
                     type: 'button', class: 'btn', text: '+ Add milestone',
                     onclick: function () {
-                        ms.items.push({ id: '', title: '', date: '', type: 'custom', recurring: false, image: '', note: '' });
+                        ms.items.push({ id: 'ms-' + Date.now().toString(36), title: '', date: '', type: 'custom', recurring: false, image: '', note: '' });
                         markDirty();
                         rerender();
                     }
