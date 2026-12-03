@@ -1,286 +1,485 @@
-/* future-letters.css - Envelope stack for future letters.
-   Scoped to #future-letters.section--letters and .fl-*. */
+/* future-letters.css - A desk of sealed letters.
+   Section rules are scoped to #future-letters; the reader overlay is scoped to .fl-letter-panel
+   (it lives on <body>, outside the section). Envelope artwork reuses the .lv-env classes from letter.css. */
 
 #future-letters.section--letters {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 60px 24px;
+  justify-content: center;
+  overflow: hidden;
+  padding-right: var(--nav-gutter);
+  padding-bottom: 72px;
+  padding-left: var(--nav-gutter);
+  background: var(--grad-future-letters, var(--grad-last));
+}
+[data-theme="dark"] #future-letters.section--letters {
+  background: var(
+    --grad-future-letters-dark,
+    var(--grad-future-letters, var(--grad-last))
+  );
 }
 
-#future-letters .fl-header {
-  text-align: center;
-  max-width: 700px;
-  margin-bottom: 48px;
-}
-
-#future-letters .fl-header h2 {
-  margin: 0 0 12px;
-  font: 700 clamp(36px, 5vw, 56px)/1.1 "Caveat", "Segoe Script", cursive;
-  color: var(--section-text, #2d1423);
-}
-
-#future-letters .fl-header p {
-  margin: 0;
-  font: 500 clamp(18px, 2.5vw, 22px)/1.5 "Segoe UI", Tahoma, Verdana, sans-serif;
-  color: var(--section-text-muted, #880e4f);
-}
-
-#future-letters .fl-hint {
-  margin-top: 16px;
-  font: 600 16px/1.4 "Caveat", "Segoe Script", cursive;
-  color: var(--accent-rose, #e5457f);
-  opacity: 0.8;
-}
-
-#future-letters .fl-stack {
-  position: relative;
-  width: 100%;
-  max-width: 400px;
-  perspective: 1000px;
-}
-
-#future-letters .fl-envelope {
+/* airmail stripes along the top and bottom edge */
+#future-letters.section--letters::before,
+#future-letters.section--letters::after {
+  content: "";
   position: absolute;
+  right: 0;
+  left: 0;
+  height: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #e5457f 0 16px,
+    #fff 16px 26px,
+    #8fb8ff 26px 42px,
+    #fff 42px 52px
+  );
+  opacity: 0.85;
+  pointer-events: none;
+}
+#future-letters.section--letters::before {
   top: 0;
-  left: 50%;
-  transform: translateX(-50%);
+}
+#future-letters.section--letters::after {
+  bottom: 0;
+}
+[data-theme="dark"] #future-letters.section--letters::before,
+[data-theme="dark"] #future-letters.section--letters::after {
+  opacity: 0.45;
+}
+
+/* ---- Header ---- */
+#future-letters .fl-header {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  margin: 0 auto 56px;
+  text-align: center;
+  font-family:
+    "Caveat", "Segoe Script", "Bradley Hand", "Brush Script MT", cursive;
+}
+#future-letters .fl-header h2 {
+  margin: 0;
+  font-size: clamp(40px, 6vw, 62px);
+  line-height: 1.1;
+  color: var(--section-text, #9c1f58);
+  text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.7);
+}
+#future-letters .fl-header p {
+  margin: 6px 0 0;
+  font-size: clamp(20px, 2.6vw, 26px);
+  color: var(--section-text-muted, #b44a78);
+}
+#future-letters .fl-header .fl-hint {
+  margin-top: 14px;
+  font-size: clamp(22px, 2.6vw, 28px);
+  font-weight: 700;
+  color: var(--section-text, #9c1f58);
+}
+[data-theme="dark"] #future-letters .fl-header h2 {
+  text-shadow: 2px 2px 0 rgba(26, 10, 20, 0.5);
+}
+
+/* ---- Desk ---- */
+#future-letters .fl-grid {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 60px 44px;
   width: 100%;
-  max-width: 360px;
-  aspect-ratio: 3/2;
+  max-width: 1080px;
+  margin: 0;
+  padding: 0 0 8px;
+}
+#future-letters .fl-grid [hidden],
+#future-letters .fl-clock[hidden] {
+  display: none !important;
+}
+#future-letters .fl-empty {
+  margin: 0;
+  font:
+    700 clamp(24px, 3vw, 32px)/1.2 "Caveat",
+    "Segoe Script",
+    cursive;
+  color: var(--section-text, #9c1f58);
+}
+
+#future-letters .fl-slot {
+  --fl-paper: #fffdf8;
+  --fl-title: #9c1f58;
+  --fl-soft: #b44a78;
+  --fl-tape: rgba(255, 190, 215, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(300px, 100%);
+  font-family:
+    "Caveat", "Segoe Script", "Bradley Hand", "Brush Script MT", cursive;
+}
+#future-letters .fl-slot:nth-child(3n + 1) {
+  --tilt: -2deg;
+}
+#future-letters .fl-slot:nth-child(3n + 2) {
+  --tilt: 1.6deg;
+  --fl-tape: rgba(255, 232, 150, 0.92);
+}
+#future-letters .fl-slot:nth-child(3n) {
+  --tilt: -0.6deg;
+  --fl-tape: rgba(178, 235, 214, 0.92);
+}
+@media (min-width: 761px) {
+  #future-letters .fl-slot:nth-child(even) {
+    margin-top: 28px;
+  }
+}
+[data-theme="dark"] #future-letters .fl-slot {
+  --fl-paper: var(--bg-elevated);
+  --fl-title: var(--accent-rose);
+  --fl-soft: var(--text-secondary);
+}
+
+/* ---- One letter (button) ---- */
+#future-letters .fl-item {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: center;
   cursor: pointer;
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease, z-index 0s;
-  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  rotate: var(--tilt, 0deg);
+  transition:
+    rotate 0.35s ease,
+    translate 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+#future-letters .fl-item:focus-visible {
+  outline: 3px solid #e5457f;
+  outline-offset: 10px;
+  border-radius: 12px;
+}
+[data-theme="dark"] #future-letters .fl-item:focus-visible {
+  outline-color: var(--focus-ring);
+}
+#future-letters .fl-item.is-ready:hover,
+#future-letters .fl-item.is-read:hover,
+#future-letters .fl-item.is-ready:focus-visible,
+#future-letters .fl-item.is-read:focus-visible {
+  rotate: 0deg;
+  translate: 0 -8px;
+}
+#future-letters .fl-item.is-nudged {
+  animation: fl-nudge 0.45s ease;
+}
+@keyframes fl-nudge {
+  20% {
+    translate: -7px 0;
+  }
+  40% {
+    translate: 6px 0;
+  }
+  60% {
+    translate: -4px 0;
+  }
+  80% {
+    translate: 2px 0;
+  }
 }
 
-#future-letters .fl-envelope.locked-date {
-  opacity: 0.7;
-}
-
-#future-letters .fl-envelope.locked-manual {
-  opacity: 1;
-}
-
-#future-letters .fl-envelope.unlocked {
-#future-letters .fl-envelope.unlocked .lv-env__seal {
-  opacity: 0;
-  transform: scale(1.5);
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-
-#future-letters .fl-envelope.read .lv-env__seal {
-  opacity: 0.3;
-  transform: scale(0.8);
-}
-
-#future-letters .fl-envelope.read .lv-env__front {
-  opacity: 0.6;
-}
-
-/* Countdown overlay for date-locked */
-#future-letters .fl-countdown {
+/* washi tape across the flap */
+#future-letters .fl-tape {
   position: absolute;
-  bottom: -60px;
+  top: -10px;
   left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: rgba(11, 6, 16, 0.9);
-  backdrop-filter: blur(8px);
-  color: #fff;
-  font: 500 13px/1 "Segoe UI", Tahoma, Verdana, sans-serif;
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease, bottom 0.3s ease;
+  z-index: 6;
+  width: 82px;
+  height: 24px;
+  background: var(--fl-tape);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  translate: -50% 0;
+  rotate: -3deg;
   pointer-events: none;
 }
 
-#future-letters .fl-envelope.locked-date:hover .fl-countdown,
-#future-letters .fl-envelope.locked-date:focus .fl-countdown {
-  opacity: 1;
-  visibility: visible;
-  bottom: -50px;
+/* ---- Envelope artwork ---- */
+#future-letters .fl-art {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+#future-letters .fl-ready .fl-art,
+#future-letters .fl-item.is-ready .fl-art {
+  animation: fl-bob 4.6s ease-in-out calc(var(--n, 0) * -0.9s) infinite;
+}
+@keyframes fl-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+#future-letters .fl-art .lv-env {
+  display: block;
+  width: 100%;
+  margin-top: 0;
+}
+/* a little stationery variety: same pink envelope, shifted hue */
+#future-letters .fl-slot:nth-child(3n + 2) .lv-env {
+  filter: hue-rotate(24deg) drop-shadow(0 12px 16px rgba(150, 30, 90, 0.28));
+}
+#future-letters .fl-slot:nth-child(3n) .lv-env {
+  filter: hue-rotate(-48deg) drop-shadow(0 12px 16px rgba(150, 30, 90, 0.28));
+}
+[data-theme="dark"] #future-letters .fl-slot:nth-child(3n + 2) .lv-env {
+  filter: hue-rotate(24deg) drop-shadow(0 12px 16px rgba(0, 0, 0, 0.5));
+}
+[data-theme="dark"] #future-letters .fl-slot:nth-child(3n) .lv-env {
+  filter: hue-rotate(-48deg) drop-shadow(0 12px 16px rgba(0, 0, 0, 0.5));
 }
 
-#future-letters .fl-countdown .ac-timer-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+/* peek: flap lifts and the paper rises when a ready letter is hovered */
+#future-letters .fl-item .lv-env__flap {
+  transition: transform 0.35s ease;
+}
+#future-letters .fl-item .lv-env__paper {
+  transition: transform 0.35s ease;
+}
+#future-letters .fl-item.is-ready:hover .lv-env__flap,
+#future-letters .fl-item.is-read:hover .lv-env__flap,
+#future-letters .fl-item.is-ready:focus-visible .lv-env__flap,
+#future-letters .fl-item.is-read:focus-visible .lv-env__flap {
+  transform: perspective(900px) rotateX(38deg);
+}
+#future-letters .fl-item.is-ready:hover .lv-env__paper,
+#future-letters .fl-item.is-read:hover .lv-env__paper,
+#future-letters .fl-item.is-ready:focus-visible .lv-env__paper,
+#future-letters .fl-item.is-read:focus-visible .lv-env__paper {
+  transform: translateY(-14%);
 }
 
-#future-letters .fl-countdown .ac-card {
-  --ac-card-w: 28px;
-  --ac-card-h: 36px;
-  --ac-font-size: 16px;
-  --ac-radius: 4px;
-  --ac-bg-top: linear-gradient(180deg, #2a1a24, #3d2a36);
-  --ac-bg-bottom: linear-gradient(180deg, #1a1018, #2a1a24);
-  --ac-text: #f5e6f0;
-  --ac-split-line: rgba(255, 255, 255, 0.2);
-  --ac-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+/* seal states */
+#future-letters .fl-item.is-ready .lv-env__seal {
+  animation: lv-beat 1.6s ease-in-out infinite;
+}
+#future-letters .fl-item.is-locked .lv-env__seal {
+  font-size: 20px;
+  background: radial-gradient(circle at 35% 30%, #d3b0c2, #8d5a74 72%);
+}
+#future-letters .fl-item.is-read .lv-env__seal {
+  opacity: 0.55;
+}
+#future-letters .fl-item.is-locked .fl-art {
+  filter: saturate(0.45) brightness(1.03);
+}
+#future-letters .fl-item.is-read .fl-art {
+  opacity: 0.74;
 }
 
-#future-letters .fl-countdown .ac-label {
-  display: none;
-}
-
-#future-letters .fl-countdown .ac-separator {
-  width: 6px;
-  height: var(--ac-card-h);
-}
-#future-letters .fl-countdown .ac-separator__dot {
-  width: 3px;
-  height: 3px;
-  background: var(--accent-rose, #e5457f);
-  margin: 2px 0;
-}
-
-/* Condition label for manual unlock */
-#future-letters .fl-condition {
+/* "Read" rubber stamp */
+#future-letters .fl-stamp {
   position: absolute;
-  bottom: -40px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #ff7aa8, #e5457f);
-  color: #fff;
-  font: 600 12px/1 "Segoe UI", Tahoma, Verdana, sans-serif;
-  white-space: nowrap;
+  top: 30%;
+  right: -6px;
+  z-index: 6;
+  padding: 2px 12px 4px;
+  border: 3px double currentColor;
+  border-radius: 6px;
+  font:
+    700 24px/1 "Caveat",
+    "Segoe Script",
+    cursive;
+  color: #c2185b;
+  rotate: -14deg;
+  scale: 1.6;
   opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease, bottom 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    scale 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
   pointer-events: none;
 }
+#future-letters .fl-item.is-read .fl-stamp {
+  opacity: 0.85;
+  scale: 1;
+}
+[data-theme="dark"] #future-letters .fl-stamp {
+  color: var(--accent-rose);
+}
 
-#future-letters .fl-envelope.locked-manual:hover .fl-condition,
-#future-letters .fl-envelope.locked-manual:focus .fl-condition {
+/* ---- Hanging tag ---- */
+#future-letters .fl-tag {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 90%;
+  margin: -24px auto 0;
+  padding: 6px 20px 8px;
+  border-radius: 4px;
+  background: var(--fl-paper);
+  box-shadow:
+    0 6px 14px rgba(120, 20, 70, 0.25),
+    0 1px 2px rgba(0, 0, 0, 0.12);
+  rotate: calc(var(--tilt, 0deg) * -1.4);
+}
+[data-theme="dark"] #future-letters .fl-tag {
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.4),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+}
+#future-letters .fl-tag__title {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--fl-title);
+}
+#future-letters .fl-tag__to {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--fl-soft);
+}
+
+/* ---- Status line + countdown ---- */
+#future-letters .fl-note {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--section-text-muted, #b44a78);
+}
+#future-letters .fl-clock {
+  display: flex;
+  justify-content: center;
+}
+#future-letters .fl-clock .ac-timer-row {
+  gap: 5px;
+}
+#future-letters .fl-clock .ac-card {
+  --ac-card-w: 42px;
+  --ac-card-h: 54px;
+  --ac-font-size: 26px;
+  --ac-radius: 7px;
+  --ac-bg-top: linear-gradient(180deg, #fffdf6, #fff8ec);
+  --ac-bg-bottom: linear-gradient(180deg, #fff4e2, #ffeccf);
+  --ac-text: #5b2a45;
+  --ac-split-line: rgba(120, 20, 70, 0.35);
+  --ac-shadow: 0 3px 10px rgba(120, 20, 70, 0.2);
+}
+#future-letters .fl-clock .ac-label {
+  display: block;
+  max-height: none;
+  margin-top: 5px;
+  font:
+    700 17px/1.1 "Caveat",
+    "Segoe Script",
+    cursive;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--section-text-muted, #b44a78);
   opacity: 1;
-  visibility: visible;
-  bottom: -30px;
+}
+[data-theme="dark"] #future-letters .fl-clock .ac-card {
+  --ac-bg-top: linear-gradient(180deg, var(--bg-surface), var(--bg-elevated));
+  --ac-bg-bottom: linear-gradient(180deg, var(--bg-elevated), var(--bg-deep));
+  --ac-text: var(--text-primary);
+  --ac-split-line: rgba(0, 0, 0, 0.55);
+  --ac-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
 }
 
-/* Read indicator */
-#future-letters .fl-read-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(46, 125, 79, 0.9);
-  color: #fff;
-  font: 600 11px/1 "Segoe UI", Tahoma, Verdana, sans-serif;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
-  pointer-events: none;
-}
-
-#future-letters .fl-envelope.read .fl-read-badge {
-  opacity: 1;
-  visibility: visible;
-}
-
-/* Letter panel (reuses .lv-letter styles) */
-#future-letters .fl-letter-panel {
+/* ---- Reader overlay ---- */
+.fl-letter-panel {
   position: fixed;
   top: 0;
-  left: 0;
   right: 0;
   bottom: 0;
-  z-index: 200;
+  left: 0;
+  z-index: 300;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  background: rgba(11, 6, 16, 0.85);
+  box-sizing: border-box;
+  padding: 20px;
+  background: rgba(40, 8, 26, 0.72);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.4s ease, visibility 0.4s ease;
+  transition:
+    opacity 0.35s ease,
+    visibility 0s 0.35s;
 }
-
-#future-letters .fl-letter-panel.is-open {
+.fl-letter-panel.is-open {
   opacity: 1;
   visibility: visible;
+  transition:
+    opacity 0.35s ease,
+    visibility 0s;
 }
-
-#future-letters .fl-letter-panel .lv-scene {
-  max-width: 560px;
-  width: 100%;
-  max-height: 90vh;
-  transform: scale(0.95) translateY(20px);
+.fl-letter-panel .lv-scene {
+  width: min(560px, 100%);
+  height: min(86vh, 680px);
+  min-height: 0;
+  transform: translateY(24px) scale(0.96);
   transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-
-#future-letters .fl-letter-panel.is-open .lv-scene {
-  transform: scale(1) translateY(0);
+.fl-letter-panel.is-open .lv-scene {
+  transform: none;
+}
+.fl-letter-panel .lv-hint {
+  display: none;
+}
+.fl-letter-panel .lv-line {
+  white-space: pre-wrap;
 }
 
-/* Mobile */
-@media (max-width: 600px) {
-  #future-letters .fl-envelope[data-index="1"] { transform: translateX(-50%) translateY(6px) rotateX(-1.5deg); }
-  #future-letters .fl-envelope[data-index="2"] { transform: translateX(-50%) translateY(12px) rotateX(-3deg); }
-  #future-letters .fl-envelope[data-index="3"] { transform: translateX(-50%) translateY(18px) rotateX(-4.5deg); }
-  #future-letters .fl-envelope[data-index="4"] { transform: translateX(-50%) translateY(24px) rotateX(-6deg); }
-  #future-letters .fl-envelope[data-index="5"] { transform: translateX(-50%) translateY(30px) rotateX(-7.5deg); }
+/* ---- Mobile ---- */
+@media (max-width: 900px) {
+  #future-letters.section--letters {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+}
+@media (max-width: 760px) {
+  #future-letters .fl-grid {
+    gap: 52px;
+  }
+}
+@media (max-width: 380px) {
+  #future-letters .fl-clock .ac-card {
+    --ac-card-w: 36px;
+    --ac-card-h: 48px;
+    --ac-font-size: 22px;
+  }
 }
 
-/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  #future-letters .fl-envelope { transition: none; }
-  #future-letters .fl-countdown { transition: none; }
-  #future-letters .fl-condition { transition: none; }
-  #future-letters .fl-read-badge { transition: none; }
-  #future-letters .fl-letter-panel { transition: none; }
-  #future-letters .fl-letter-panel .lv-scene { transition: none; }
-  #future-letters .fl-envelope.locked-date .lv-env__seal,
-  #future-letters .fl-envelope.locked-manual .lv-env__seal { animation: none; }
-}
-  opacity: 1;
-}
-
-#future-letters .fl-envelope.read {
-  opacity: 0.5;
-}
-
-#future-letters .fl-envelope:focus-visible {
-  outline: 3px solid var(--accent-rose, #e5457f);
-  outline-offset: 4px;
-}
-
-/* Staggered stack effect via JS */
-#future-letters .fl-envelope[data-index="0"] { z-index: 10; transform: translateX(-50%) translateY(0) rotateX(0deg); }
-#future-letters .fl-envelope[data-index="1"] { z-index: 9; transform: translateX(-50%) translateY(8px) rotateX(-2deg); }
-#future-letters .fl-envelope[data-index="2"] { z-index: 8; transform: translateX(-50%) translateY(16px) rotateX(-4deg); }
-#future-letters .fl-envelope[data-index="3"] { z-index: 7; transform: translateX(-50%) translateY(24px) rotateX(-6deg); }
-#future-letters .fl-envelope[data-index="4"] { z-index: 6; transform: translateX(-50%) translateY(32px) rotateX(-8deg); }
-#future-letters .fl-envelope[data-index="5"] { z-index: 5; transform: translateX(-50%) translateY(40px) rotateX(-10deg); }
-
-/* Envelope styling (reuses .lv-env structure) */
-#future-letters .fl-envelope .lv-env {
-  width: 100%;
-  height: 100%;
-}
-
-#future-letters .fl-envelope .lv-env__front {
-  background: linear-gradient(135deg, #ffe6ee, #ffc9dc);
-}
-
-[data-theme="dark"] #future-letters .fl-envelope .lv-env__front {
-  background: linear-gradient(135deg, #3d1a2e, #4a1f36);
-}
-
-#future-letters .fl-envelope.locked-date .lv-env__seal,
-#future-letters .fl-envelope.locked-manual .lv-env__seal {
-  animation: fl-seal-pulse 2s ease-in-out infinite;
-}
-
-@keyframes fl-seal-pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
+  #future-letters .fl-item,
+  #future-letters .fl-item .lv-env__flap,
+  #future-letters .fl-item .lv-env__paper,
+  #future-letters .fl-stamp,
+  .fl-letter-panel,
+  .fl-letter-panel .lv-scene {
+    transition: none;
+  }
+  #future-letters .fl-item.is-ready .fl-art,
+  #future-letters .fl-item.is-ready .lv-env__seal,
+  #future-letters .fl-item.is-nudged {
+    animation: none;
+  }
+  #future-letters .fl-clock .ac-card.is-flipping .ac-flap {
+    visibility: hidden;
+    animation: none;
+  }
 }
