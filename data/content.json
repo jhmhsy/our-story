@@ -729,18 +729,5 @@
       "size": 400,
       "hidden": false
     }
-  ],
-  "milestones": {
-    "title": "Our Milestones",
-    "subtitle": "Counting down to our special moments",
-    "items": []
-  },
-  "futureLetters": {
-    "title": "Letters to the Future",
-    "subtitle": "Sealed with love, opened when the time is right",
-    "hint": "Tap a sealed envelope to open 📌",
-    "openLabel": "Open the letter",
-    "closeLabel": "Close letter ✕",
-    "letters": []
-  }
+  ]
 }
