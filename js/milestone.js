@@ -14,6 +14,190 @@
     var clocks = [];
     var navDots = null;
 
+    // Celebration effects - triggered when milestone date matches today
+    function isToday(dateStr, recurring) {
+        var target = getNextOccurrence(dateStr, recurring);
+        var today = new Date();
+        return target.getFullYear() === today.getFullYear() &&
+               target.getMonth() === today.getMonth() &&
+               target.getDate() === today.getDate();
+    }
+
+    function getCelebrationKey(item) {
+        return 'ms1-celebrated-' + item.id + '-' + new Date().toDateString();
+    }
+
+    function hasCelebratedToday(item) {
+        try { return sessionStorage.getItem(getCelebrationKey(item)) === '1'; } catch (e) { return false; }
+    }
+
+    function markCelebrated(item) {
+        try { sessionStorage.setItem(getCelebrationKey(item), '1'); } catch (e) {}
+    }
+
+    function triggerCelebration(item) {
+        if (reduce || hasCelebratedToday(item)) return;
+        markCelebrated(item);
+
+        var type = item.type || 'custom';
+        var colors, shapes, count;
+
+        switch (type) {
+            case 'anniversary':
+                colors = ['#ff7aa8', '#e5457f', '#fff', '#ffdce8'];
+                shapes = ['heart', 'sparkle'];
+                count = 30;
+                break;
+            case 'birthday':
+                colors = ['#ffd36b', '#ff9f1c', '#fff', '#fff8e7'];
+                shapes = ['balloon', 'confetti'];
+                count = 40;
+                break;
+            default: // custom
+                colors = ['#6bd0ff', '#3ab8f5', '#fff', '#e8f5ff'];
+                shapes = ['star', 'confetti'];
+                count = 25;
+        }
+
+        var canvas = document.createElement('canvas');
+        canvas.style.position = 'fixed';
+        canvas.style.top = '0';
+        canvas.style.left = '0';
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+        canvas.style.pointerEvents = 'none';
+        canvas.style.zIndex = '9999';
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        document.body.appendChild(canvas);
+
+        var ctx = canvas.getContext('2d');
+        var particles = [];
+
+        function createParticle() {
+            var shape = shapes[Math.floor(Math.random() * shapes.length)];
+            return {
+                x: Math.random() * canvas.width,
+                y: canvas.height + 20,
+                vx: (Math.random() - 0.5) * 2,
+                vy: -2 - Math.random() * 3,
+                rotation: Math.random() * Math.PI * 2,
+                rotationSpeed: (Math.random() - 0.5) * 0.1,
+                size: 12 + Math.random() * 16,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                shape: shape,
+                opacity: 1,
+                life: 0
+            };
+        }
+
+        for (var i = 0; i < count; i++) {
+            setTimeout(function () { particles.push(createParticle()); }, i * 50);
+        }
+
+        function drawHeart(ctx, x, y, size, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.beginPath();
+            var s = size / 20;
+            ctx.scale(s, s);
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(0, -3, -6, -10, -12, -10);
+            ctx.bezierCurveTo(-18, -10, -22, -3, -22, 3);
+            ctx.bezierCurveTo(-22, 10, -10, 20, 0, 30);
+            ctx.bezierCurveTo(10, 20, 22, 10, 22, 3);
+            ctx.bezierCurveTo(22, -3, 18, -10, 12, -10);
+            ctx.bezierCurveTo(6, -10, 0, -3, 0, 0);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawBalloon(ctx, x, y, size, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            var r = size / 2;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, r * 0.8, r, 0, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(-r * 0.2, -r * 0.3, r * 0.25, r * 0.4, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.3)';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(0, r);
+            ctx.quadraticCurveTo(0, r + 30, (Math.random() - 0.5) * 10, r + 40);
+            ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawStar(ctx, x, y, size, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(Math.PI / 4);
+            ctx.beginPath();
+            for (var i = 0; i < 4; i++) {
+                ctx.lineTo(0, -size / 2);
+                ctx.translate(0, -size / 2);
+                ctx.rotate(Math.PI / 4);
+                ctx.lineTo(0, -size / 4);
+                ctx.translate(0, -size / 4);
+                ctx.rotate(-Math.PI / 4);
+            }
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawConfetti(ctx, x, y, size, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.fillStyle = color;
+            ctx.fillRect(-size / 2, -size / 3, size, size * 0.6);
+            ctx.restore();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            var alive = 0;
+
+            particles.forEach(function (p) {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.05;
+                p.rotation += p.rotationSpeed;
+                p.life += 1/60;
+                p.opacity = Math.max(0, 1 - p.life / 4);
+
+                if (p.opacity > 0 && p.y < canvas.height + 50) {
+                    alive++;
+                    ctx.save();
+                    ctx.globalAlpha = p.opacity;
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+
+                    switch (p.shape) {
+                        case 'heart': drawHeart(ctx, 0, 0, p.size, p.color); break;
+                        case 'balloon': drawBalloon(ctx, 0, 0, p.size, p.color); break;
+                        case 'star': drawStar(ctx, 0, 0, p.size, p.color); break;
+                        case 'confetti': drawConfetti(ctx, 0, 0, p.size, p.color); break;
+                        case 'sparkle': drawStar(ctx, 0, 0, p.size * 0.6, p.color); break;
+                    }
+                    ctx.restore();
+                }
+            });
+
+            if (alive > 0) requestAnimationFrame(animate);
+            else canvas.remove();
+        }
+
+        requestAnimationFrame(animate);
+    }
+
     function el(tag, cls, text) {
         var n = document.createElement(tag);
         if (cls) n.className = cls;
@@ -76,6 +260,11 @@
 
         wrapper.appendChild(content);
         section.appendChild(wrapper);
+
+        // Trigger celebration if today is the milestone day
+        if (isToday(item.date, item.recurring)) {
+            triggerCelebration(item);
+        }
 
         // Create flip clock using factory
         var units = [

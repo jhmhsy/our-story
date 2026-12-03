@@ -988,13 +988,53 @@
                 var photo = m.image
                     ? h('img', { class: 'thumb-sm', alt: '', src: previewSrc(m.image) })
                     : h('div', { class: 'thumb-sm thumb--empty', text: '📸' });
-                var typeSelect = h('select', { 'aria-label': 'Milestone type' });
-                ['anniversary', 'birthday', 'custom'].forEach(function (t) {
-                    var opt = h('option', { value: t }, t.charAt(0).toUpperCase() + t.slice(1));
-                    if (t === m.type) opt.selected = true;
-                    typeSelect.appendChild(opt);
+                
+                // Type selector with themed styling matching live badge colors
+                var typeSelect = h('select', { 
+                    'aria-label': 'Milestone type',
+                    class: 'ms-type-select',
+                    style: 'appearance:none; padding:10px 40px 10px 12px; border:2px solid transparent; border-radius:12px; font:inherit; background:#fff; cursor:pointer; transition:border-color 0.2s, box-shadow 0.2s;'
                 });
-                typeSelect.addEventListener('change', function () { m.type = typeSelect.value; markDirty(); });
+                
+                // Type options with color indicators
+                var typeOptions = [
+                    { value: 'anniversary', label: '💕 Anniversary', gradient: 'linear-gradient(135deg, #ff7aa8, #e5457f)' },
+                    { value: 'birthday', label: '🎂 Birthday', gradient: 'linear-gradient(135deg, #ffd36b, #ff9f1c)' },
+                    { value: 'custom', label: '✨ Special', gradient: 'linear-gradient(135deg, #6bd0ff, #3ab8f5)' }
+                ];
+                
+                typeOptions.forEach(function (opt) {
+                    var option = h('option', { value: opt.value }, opt.label);
+                    if (opt.value === m.type) option.selected = true;
+                    typeSelect.appendChild(option);
+                });
+                
+                // Dynamic border color based on selected type
+                function updateTypeStyle() {
+                    var selected = typeOptions.find(function (o) { return o.value === typeSelect.value; });
+                    if (selected) {
+                        typeSelect.style.borderColor = 'transparent';
+                        typeSelect.style.backgroundImage = selected.gradient;
+                        typeSelect.style.color = selected.value === 'birthday' ? '#1a1a1a' : '#fff';
+                        typeSelect.style.backgroundClip = 'padding-box';
+                    }
+                }
+                
+                // Initial style
+                updateTypeStyle();
+                
+                // Custom dropdown arrow using background
+                typeSelect.style.backgroundImage = typeSelect.style.backgroundImage + ', url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23fff\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpolyline points=\'6 9 12 15 18 9\'%3E%3C/polyline%3E%3C/svg%3E")';
+                typeSelect.style.backgroundRepeat = 'no-repeat';
+                typeSelect.style.backgroundPosition = 'right 12px center';
+                typeSelect.style.backgroundSize = '16px 16px';
+                
+                typeSelect.addEventListener('change', function () { 
+                    m.type = typeSelect.value; 
+                    updateTypeStyle();
+                    markDirty(); 
+                });
+                
                 var recurCb = h('input', { type: 'checkbox' });
                 recurCb.checked = !!m.recurring;
                 recurCb.addEventListener('change', function () { m.recurring = recurCb.checked; markDirty(); });
