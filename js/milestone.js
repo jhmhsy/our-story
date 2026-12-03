@@ -13,7 +13,6 @@
     var currentIndex = 0;
     var clocks = [];
     var navDots = null;
-    var scrollHint = null;
 
     function el(tag, cls, text) {
         var n = document.createElement(tag);
@@ -111,12 +110,6 @@
         updateNav();
     }
 
-    function buildScrollHint() {
-        scrollHint = el('div', 'ms1-scroll-hint');
-        scrollHint.innerHTML = '&#8595; Scroll for more';
-        section.appendChild(scrollHint);
-    }
-
     function scrollToItem(index) {
         if (index < 0 || index >= items.length) return;
         currentIndex = index;
@@ -156,7 +149,6 @@
     function init() {
         items.forEach(buildItem);
         buildNav();
-        buildScrollHint();
         window.addEventListener('scroll', onScroll, { passive: true });
         tickClocks();
     }

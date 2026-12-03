@@ -149,28 +149,6 @@
   box-shadow: 0 0 16px rgba(255, 255, 255, 0.6);
 }
 
-/* Scroll indicator */
-#milestones .ms1-scroll-hint {
-  position: absolute;
-  bottom: 40px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 14px;
-  animation: ms1-bounce 2s ease-in-out infinite;
-  pointer-events: none;
-  z-index: 3;
-}
-
-@keyframes ms1-bounce {
-  0%, 100% { transform: translateX(-50%) translateY(0); }
-  50% { transform: translateX(-50%) translateY(10px); }
-}
-
 /* Dark mode adjustments */
 [data-theme="dark"] #milestones .ms1-clock-wrap .ac-card {
   --ac-bg-top: linear-gradient(180deg, var(--bg-surface), var(--bg-elevated));
@@ -231,7 +209,6 @@
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  #milestones .ms1-scroll-hint { animation: none; }
   #milestones .ms1-clock-wrap .ac-card.is-flipping .ac-flap { visibility: hidden; animation: none; }
 }
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
