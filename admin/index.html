@@ -51,8 +51,8 @@
         }
 
         h2 {
-            margin: 30px 0 10px;
-            font-size: 20px;
+            margin: 24px 0 8px;
+            font-size: 19px;
             color: var(--title);
         }
 
@@ -61,17 +61,18 @@
         }
 
         .hint {
-            font-size: 14px;
+            font-size: 13px;
             color: #b44a78;
+            margin-bottom: 6px;
         }
 
         .card {
-            margin: 0 0 14px;
-            padding: 16px;
+            margin: 0 0 10px;
+            padding: 14px;
             border: 1px solid #fff;
-            border-radius: 18px;
+            border-radius: 14px;
             background: rgba(255, 255, 255, 0.78);
-            box-shadow: 0 8px 22px rgba(190, 40, 100, 0.12);
+            box-shadow: 0 6px 16px rgba(190, 40, 100, 0.1);
         }
 
         .screen {
@@ -81,8 +82,8 @@
 
         label {
             display: block;
-            margin: 10px 0 4px;
-            font-size: 13px;
+            margin: 8px 0 3px;
+            font-size: 12px;
             font-weight: 600;
             color: var(--title);
         }
@@ -91,12 +92,12 @@
         input[type="password"],
         textarea {
             width: 100%;
-            padding: 10px 12px;
+            padding: 8px 10px;
             border: 2px solid rgba(229, 69, 127, 0.3);
-            border-radius: 12px;
+            border-radius: 10px;
             background: #fff;
             color: var(--ink);
-            font: 16px/1.4 "Segoe UI", Tahoma, Verdana, sans-serif;
+            font: 14px/1.4 "Segoe UI", Tahoma, Verdana, sans-serif;
         }
 
         textarea {
@@ -196,6 +197,59 @@
             place-items: center;
             font-size: 12px;
             color: #b44a78;
+        }
+
+        /* Compact card styles */
+        .item--compact {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .item--compact > div:last-child {
+            flex: 1;
+            min-width: 0;
+        }
+        .thumb-sm {
+            display: block;
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            background: #f8c3d6;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .thumb-sm.thumb--empty {
+            display: grid;
+            place-items: center;
+            font-size: 24px;
+        }
+        .song-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .song-row > * {
+            flex: 1 1 160px;
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        .card.item--compact {
+            padding: 12px;
+        }
+        .card.item--compact .actions {
+            margin-top: 8px;
+        }
+        .card.item--compact label {
+            margin-top: 6px;
+            font-size: 12px;
+        }
+        .card.item--compact input[type="text"],
+        .card.item--compact textarea {
+            padding: 8px 10px;
+            font-size: 14px;
         }
 
         .msg {
@@ -797,17 +851,17 @@
 
             function timelineCard(list, e, i) {
                 var photo = e.image
-                    ? h('img', { class: 'thumb', alt: '', src: previewSrc(e.image) })
-                    : h('div', { class: 'thumb thumb--empty', text: 'No photo' });
+                    ? h('img', { class: 'thumb-sm', alt: '', src: previewSrc(e.image) })
+                    : h('div', { class: 'thumb-sm thumb--empty', text: '📸' });
 
-                var fields = h('div', null, [
-                    h('div', { class: 'row' }, [
+                var fields = h('div', { style: 'flex:1; min-width:0' }, [
+                    h('div', { class: 'song-row' }, [
                         field('Year', e.year, bind(e, 'year')),
-                        field('Date label', e.date, bind(e, 'date'))
+                        field('Date label', e.date, bind(e, 'date')),
+                        field('Title', e.title, bind(e, 'title'))
                     ]),
-                    field('Title', e.title, bind(e, 'title')),
-                    field('Caption', e.caption, bind(e, 'caption'), 3),
-                    field('Photo description (alt text)', e.alt, bind(e, 'alt')),
+                    field('Caption', e.caption, bind(e, 'caption'), 2),
+                    field('Alt text', e.alt, bind(e, 'alt')),
                     h('div', { class: 'actions' }, [
                         moveBtn(list, i, -1),
                         moveBtn(list, i, 1),
@@ -818,16 +872,18 @@
                                 rerender();
                             }).catch(showError);
                         }),
-                        h('button', { type: 'button', class: 'btn btn--danger', text: 'Delete', onclick: function () { removeItem(list, i); } })
+                        h('button', { type: 'button', class: 'btn btn--danger btn-sm', text: 'Delete', onclick: function () { removeItem(list, i); } })
                     ])
                 ]);
-                return h('div', { class: 'card item' }, [h('div', null, [photo]), fields]);
+                return h('div', { class: 'card item item--compact' }, [h('div', null, [photo]), fields]);
             }
 
             function photoCard(list, p, i) {
-                var fields = h('div', null, [
-                    field('Caption', p.caption, bind(p, 'caption')),
-                    field('Photo description (alt text, optional)', p.alt, bind(p, 'alt')),
+                var fields = h('div', { style: 'flex:1; min-width:0' }, [
+                    h('div', { class: 'song-row' }, [
+                        field('Caption', p.caption, bind(p, 'caption')),
+                        field('Alt text (optional)', p.alt, bind(p, 'alt'))
+                    ]),
                     h('div', { class: 'actions' }, [
                         fileButton('Replace photo', false, function (files) {
                             stageImage(files[0]).then(function (path) {
@@ -836,18 +892,20 @@
                                 rerender();
                             }).catch(showError);
                         }),
-                        h('button', { type: 'button', class: 'btn btn--danger', text: 'Delete', onclick: function () { removeItem(list, i); } })
+                        h('button', { type: 'button', class: 'btn btn--danger btn-sm', text: 'Delete', onclick: function () { removeItem(list, i); } })
                     ])
                 ]);
-                return h('div', { class: 'card item' }, [
-                    h('div', null, [h('img', { class: 'thumb', alt: '', loading: 'lazy', src: previewSrc(p.src) })]),
+                return h('div', { class: 'card item item--compact' }, [
+                    h('div', null, [h('img', { class: 'thumb-sm', alt: '', loading: 'lazy', src: previewSrc(p.src) })]),
                     fields
                 ]);
             }
 
             function videoCard(list, v, i) {
-                var fields = h('div', null, [
-                    field('Video path (relative to root)', v.src, bind(v, 'src')),
+                var fields = h('div', { style: 'flex:1; min-width:0' }, [
+                    h('div', { class: 'song-row' }, [
+                        field('Video path (relative to root)', v.src, bind(v, 'src'))
+                    ]),
                     h('div', { class: 'actions' }, [
                         fileButton('Upload video', false, function (files) {
                             stageVideo(files[0]).then(function (path) {
@@ -856,24 +914,26 @@
                                 rerender();
                             }).catch(showError);
                         }, 'video/*'),
-                        h('button', { type: 'button', class: 'btn btn--danger', text: 'Delete', onclick: function () { removeItem(list, i); } })
+                        h('button', { type: 'button', class: 'btn btn--danger btn-sm', text: 'Delete', onclick: function () { removeItem(list, i); } })
                     ])
                 ]);
-                return h('div', { class: 'card item' }, [
+                return h('div', { class: 'card item item--compact' }, [
                     h('div', null, [
-                        h('video', { class: 'thumb', controls: true, preload: 'metadata', src: previewSrc(v.src) })
+                        h('video', { class: 'thumb-sm', controls: true, preload: 'metadata', src: previewSrc(v.src), style: 'width:56px; height:56px; object-fit:cover' })
                     ]),
                     fields
                 ]);
             }
 
             function greetingMessageCard(list, m, i) {
-                return h('div', { class: 'card' }, [
-                    field('Message ' + (i + 1) + ' (line breaks and emojis are kept)', m.text, bind(m, 'text'), 4),
-                    h('div', { class: 'actions' }, [
-                        moveBtn(list, i, -1),
-                        moveBtn(list, i, 1),
-                        h('button', { type: 'button', class: 'btn btn--danger', text: 'Delete', onclick: function () { removeItem(list, i, 'Remove this message?'); } })
+                return h('div', { class: 'card item--compact' }, [
+                    h('div', { style: 'flex:1; min-width:0' }, [
+                        field('Message ' + (i + 1) + ' (line breaks and emojis are kept)', m.text, bind(m, 'text'), 3),
+                        h('div', { class: 'actions' }, [
+                            moveBtn(list, i, -1),
+                            moveBtn(list, i, 1),
+                            h('button', { type: 'button', class: 'btn btn--danger btn-sm', text: 'Delete', onclick: function () { removeItem(list, i, 'Remove this message?'); } })
+                        ])
                     ])
                 ]);
             }
@@ -882,13 +942,11 @@
                 var cb = h('input', { type: 'checkbox' });
                 cb.checked = !!n.nsfw;
                 cb.addEventListener('change', function () { n.nsfw = cb.checked; markDirty(); });
-                return h('div', { class: 'card' }, [
+                return h('div', { class: 'card item--compact' }, [
                     field('Note', n.text, bind(n, 'text'), 3),
                     h('label', { class: 'remember' }, [cb, 'NSFW: blur for family-friendly viewers']),
                     h('div', { class: 'actions' }, [
-                        moveBtn(list, i, -1),
-                        moveBtn(list, i, 1),
-                        h('button', { type: 'button', class: 'btn btn--danger', text: 'Delete', onclick: function () { removeItem(list, i); } })
+                        h('button', { type: 'button', class: 'btn btn--danger btn-sm', text: 'Delete', onclick: function () { removeItem(list, i); } })
                     ])
                 ]);
             }
@@ -896,17 +954,21 @@
             function floaterCard(list, f, i) {
                 var dir = String(state.floaterDir || 'images').replace(/\/$/, '');
                 var preview = f.src
-                    ? h('img', { class: 'thumb', style: 'object-fit:contain', alt: '', src: previewSrc(dir + '/' + f.src) })
-                    : h('div', { class: 'thumb thumb--empty', text: 'No image' });
+                    ? h('img', { class: 'thumb-sm', style: 'object-fit:contain', alt: '', src: previewSrc(dir + '/' + f.src) })
+                    : h('div', { class: 'thumb-sm thumb--empty', text: '🖼️' });
                 var cb = h('input', { type: 'checkbox' });
                 cb.checked = !!f.hidden;
                 cb.addEventListener('change', function () { f.hidden = cb.checked; markDirty(); });
-                return h('div', { class: 'card item' }, [
+                return h('div', { class: 'card item item--compact' }, [
                     h('div', null, [preview]),
-                    h('div', null, [
-                        field('Image filename (in ' + dir + '/)', f.src, bind(f, 'src')),
-                        numField('Size (px, 24-200)', f.size, bind(f, 'size'), 24),
-                        h('label', { class: 'remember' }, [cb, 'Hidden (keep in list, do not show)']),
+                    h('div', { style: 'flex:1; min-width:0' }, [
+                        h('div', { class: 'song-row' }, [
+                            field('Image filename (in ' + dir + '/)', f.src, bind(f, 'src')),
+                            numField('Size (px, 24-200)', f.size, bind(f, 'size'), 24)
+                        ]),
+                        h('div', { class: 'row' }, [
+                            h('div', null, [h('label', { class: 'remember' }), cb, 'Hidden (keep in list, do not show)'])
+                        ]),
                         h('div', { class: 'actions' }, [
                             moveBtn(list, i, -1),
                             moveBtn(list, i, 1),
@@ -917,15 +979,15 @@
                                     rerender();
                                 }).catch(showError);
                             }),
-                            h('button', { type: 'button', class: 'btn btn--danger', text: 'Delete', onclick: function () { removeItem(list, i); } })
+                            h('button', { type: 'button', class: 'btn btn--danger btn-sm', text: 'Delete', onclick: function () { removeItem(list, i); } })
                         ])
                     ])
                 ]);
             }
             function milestoneCard(list, m, i) {
                 var photo = m.image
-                    ? h('img', { class: 'thumb', alt: '', src: previewSrc(m.image) })
-                    : h('div', { class: 'thumb thumb--empty', text: 'No photo' });
+                    ? h('img', { class: 'thumb-sm', alt: '', src: previewSrc(m.image) })
+                    : h('div', { class: 'thumb-sm thumb--empty', text: '📸' });
                 var typeSelect = h('select', { 'aria-label': 'Milestone type' });
                 ['anniversary', 'birthday', 'custom'].forEach(function (t) {
                     var opt = h('option', { value: t }, t.charAt(0).toUpperCase() + t.slice(1));
@@ -936,17 +998,21 @@
                 var recurCb = h('input', { type: 'checkbox' });
                 recurCb.checked = !!m.recurring;
                 recurCb.addEventListener('change', function () { m.recurring = recurCb.checked; markDirty(); });
-                return h('div', { class: 'card item' }, [
+                return h('div', { class: 'card item item--compact' }, [
                     h('div', null, [photo]),
-                    h('div', null, [
-                        field('ID (auto-generated if empty)', m.id, bind(m, 'id')),
-                        field('Title', m.title, bind(m, 'title')),
-                        field('Date (YYYY-MM-DD)', m.date, bind(m, 'date')),
-                        h('div', { class: 'row' }, [
+                    h('div', { style: 'flex:1; min-width:0' }, [
+                        h('div', { class: 'song-row' }, [
+                            field('Title', m.title, bind(m, 'title')),
+                            field('Date (YYYY-MM-DD)', m.date, bind(m, 'date'))
+                        ]),
+                        h('div', { class: 'song-row' }, [
                             h('div', null, [h('label', { text: 'Type' }), typeSelect]),
                             h('div', null, [h('label', { class: 'remember' }), recurCb, 'Recurring (yearly)'])
                         ]),
-                        field('Photo description (alt text, optional)', m.image ? 'Has image' : 'No image', function () {}, 1),
+                        h('div', { class: 'row' }, [
+                            h('div', null, [h('label', { text: 'ID' }), h('input', { type: 'text', value: m.id, readonly: true, style: 'background:#f5eef5; color:#999; font-size:12px; cursor:default' })]),
+                            h('div', null, [h('label', { text: 'Photo' }), m.image ? h('span', { style: 'display:block; padding:8px 10px; background:#fff; border:2px solid rgba(229,69,127,0.3); border-radius:12px; color:#666; font-size:13px' }, 'Has image') : h('span', { style: 'display:block; padding:8px 10px; background:#fff; border:2px solid rgba(229,69,127,0.3); border-radius:12px; color:#b44a78; font-size:13px' }, 'No photo')])
+                        ]),
                         h('div', { class: 'actions' }, [
                             fileButton(m.image ? 'Replace photo' : 'Add photo', false, function (files) {
                                 stageImage(files[0]).then(function (path) {
@@ -955,7 +1021,7 @@
                                     rerender();
                                 }).catch(showError);
                             }),
-                            h('button', { type: 'button', class: 'btn btn--danger', text: 'Delete', onclick: function () { removeItem(list, i); } })
+                            h('button', { type: 'button', class: 'btn btn--danger btn-sm', text: 'Delete', onclick: function () { removeItem(list, i); } })
                         ]),
                         field('Note', m.note, bind(m, 'note'), 2)
                     ])
@@ -973,23 +1039,27 @@
                 var readCb = h('input', { type: 'checkbox' });
                 readCb.checked = !!l.isRead;
                 readCb.addEventListener('change', function () { l.isRead = readCb.checked; markDirty(); });
-                return h('div', { class: 'card item' }, [
-                    h('div', { class: 'thumb thumb--empty', text: '\uD83D\uDCCC', style: 'font-size: 48px; display: grid; place-items: center;' }),
-                    h('div', null, [
-                        field('ID (auto-generated if empty)', l.id, bind(l, 'id')),
-                        field('From', l.from, bind(l, 'from')),
-                        field('To', l.to, bind(l, 'to')),
-                        h('div', { class: 'row' }, [
-                            h('div', null, [h('label', { text: 'Unlock condition' }), condSelect]),
-                            h('div', null, [h('label', { class: 'remember' }), readCb, 'Already read (source of truth)'])
+                return h('div', { class: 'card item item--compact' }, [
+                    h('div', { class: 'thumb-sm thumb--empty', text: '📌', style: 'font-size: 28px; display: grid; place-items: center;' }),
+                    h('div', { style: 'flex:1; min-width:0' }, [
+                        h('div', { class: 'song-row' }, [
+                            field('Title', l.title, bind(l, 'title')),
+                            field('From', l.from, bind(l, 'from')),
+                            field('To', l.to, bind(l, 'to'))
                         ]),
-                        field('Unlock date (YYYY-MM-DD, for date condition)', l.unlockDate, bind(l, 'unlockDate')),
-                        field('Title', l.title, bind(l, 'title')),
-                        field('Letter content', l.content, bind(l, 'content'), 4),
+                        h('div', { class: 'song-row' }, [
+                            field('Unlock date (YYYY-MM-DD)', l.unlockDate, bind(l, 'unlockDate')),
+                            h('div', null, [h('label', { text: 'Unlock condition' }), condSelect])
+                        ]),
+                        h('div', { class: 'row' }, [
+                            h('div', null, [h('label', { class: 'remember' }), readCb, 'Already read']),
+                            h('div', null, [h('label', { text: 'ID' }), h('input', { type: 'text', value: l.id, readonly: true, style: 'background:#f5eef5; color:#999; font-size:12px; cursor:default' })])
+                        ]),
+                        field('Letter content', l.content, bind(l, 'content'), 3),
                         h('div', { class: 'actions' }, [
                             moveBtn(list, i, -1),
                             moveBtn(list, i, 1),
-                            h('button', { type: 'button', class: 'btn btn--danger', text: 'Delete', onclick: function () { removeItem(list, i); } })
+                            h('button', { type: 'button', class: 'btn btn--danger btn-sm', text: 'Delete', onclick: function () { removeItem(list, i); } })
                         ])
                     ])
                 ]);
@@ -1019,9 +1089,9 @@
 
             function resultRow(r) {
                 var added = state.music.songs.some(function (s) { return s.audio === r.audio; });
-                var cover = r.cover ? h('img', { class: 'thumb', alt: '', loading: 'lazy', src: r.cover }) : h('div', { class: 'thumb thumb--empty', text: 'No cover' });
+                var cover = r.cover ? h('img', { class: 'thumb-sm', alt: '', loading: 'lazy', src: r.cover }) : h('div', { class: 'thumb-sm thumb--empty', text: '♪' });
                 var previewBtn = h('button', {
-                    type: 'button', class: 'btn btn--ghost', text: '\u25B6 Preview',
+                    type: 'button', class: 'btn btn--ghost btn-sm', text: '\u25B6 Preview',
                     onclick: function () {
                         if (previewUrl === r.audio) { stopPreview(); return; }
                         stopPreview();
@@ -1031,7 +1101,7 @@
                     }
                 });
                 var addBtn = h('button', {
-                    type: 'button', class: 'btn', text: added ? 'Added' : '+ Add',
+                    type: 'button', class: 'btn btn-sm', text: added ? 'Added' : '+ Add',
                     disabled: added ? 'disabled' : false,
                     onclick: function () {
                         stopPreview();
@@ -1040,10 +1110,10 @@
                         rerender();
                     }
                 });
-                return h('div', { class: 'card item' }, [
+                return h('div', { class: 'card item item--compact' }, [
                     h('div', null, [cover]),
-                    h('div', null, [
-                        h('p', { text: r.title + ' \u2014 ' + r.artist }),
+                    h('div', { style: 'flex:1; min-width:0' }, [
+                        h('p', { text: r.title + ' \u2014 ' + r.artist, style: 'margin:0 0 6px' }),
                         h('div', { class: 'actions' }, [previewBtn, addBtn])
                     ])
                 ]);
@@ -1082,25 +1152,29 @@
                 });
                 draw();
                 return h('div', null, [
-                    h('div', { class: 'card' }, [
-                        h('label', { text: 'Search songs to add' }),
-                        input,
-                        h('div', { class: 'actions' }, [h('button', { type: 'button', class: 'btn', text: 'Search', onclick: run })]),
-                        msg
+                    h('div', { class: 'card item--compact' }, [
+                        h('div', { style: 'flex:1; min-width:0' }, [
+                            h('label', { text: 'Search songs to add' }),
+                            input,
+                            h('div', { class: 'actions' }, [h('button', { type: 'button', class: 'btn btn-sm', text: 'Search', onclick: run })]),
+                            msg
+                        ])
                     ]),
                     list
                 ]);
             }
 
             function songCard(list, s, i) {
-                var cover = s.cover ? h('img', { class: 'thumb', alt: '', loading: 'lazy', src: s.cover }) : h('div', { class: 'thumb thumb--empty', text: 'No cover' });
-                return h('div', { class: 'card item' }, [
+                var cover = s.cover ? h('img', { class: 'thumb-sm', alt: '', loading: 'lazy', src: s.cover }) : h('div', { class: 'thumb-sm thumb--empty', text: '♪' });
+                return h('div', { class: 'card item item--compact' }, [
                     h('div', null, [cover]),
-                    h('div', null, [
-                        field('Title', s.title, bind(s, 'title')),
-                        field('Artist', s.artist, bind(s, 'artist')),
+                    h('div', { style: 'flex:1; min-width:0' }, [
+                        h('div', { class: 'song-row' }, [
+                            field('Title', s.title, bind(s, 'title')),
+                            field('Artist', s.artist, bind(s, 'artist'))
+                        ]),
                         h('div', { class: 'actions' }, [
-                            h('button', { type: 'button', class: 'btn btn--danger', text: 'Delete', onclick: function () { removeItem(list, i, 'Remove this song from the playlist?'); } })
+                            h('button', { type: 'button', class: 'btn btn--danger btn-sm', text: 'Delete', onclick: function () { removeItem(list, i, 'Remove this song from the playlist?'); } })
                         ])
                     ])
                 ]);
