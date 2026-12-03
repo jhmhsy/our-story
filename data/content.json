@@ -691,44 +691,6 @@
     "closeLabel": "Close letter ✕",
     "letters": [
       {
-        "id": "letter-anniversary-2026",
-        "from": "Henry",
-        "to": "MJ",
-        "unlockDate": "2026-02-20",
-        "unlockCondition": "date",
-        "title": "Our 3rd Anniversary",
-        "content": "Three years ago today, I asked you to be mine. Best decision ever. Here's to forever 💕",
-        "isRead": false
-      },
-      {
-        "id": "letter-anniversary-2027",
-        "from": "Henry",
-        "to": "MJ",
-        "unlockDate": "2027-02-20",
-        "unlockCondition": "date",
-        "title": "Our 4th Anniversary",
-        "content": "Four years and counting... Every day with you is a gift I never stop unwrapping.",
-        "isRead": false
-      },
-      {
-        "id": "letter-when-you-miss-me",
-        "from": "Henry",
-        "to": "MJ",
-        "unlockCondition": "manual",
-        "title": "Open When You Miss Me",
-        "content": "If you're reading this, you're missing me. Know that I miss you more. Distance means nothing when someone means everything. Come back to me soon 💌",
-        "isRead": false
-      },
-      {
-        "id": "letter-after-a-fight",
-        "from": "Henry",
-        "to": "MJ",
-        "unlockCondition": "manual",
-        "title": "Open After We Fight",
-        "content": "We're okay. We're always okay. I love you more than this moment. Let's hug it out 🤗",
-        "isRead": false
-      },
-      {
         "id": "letter-just-because",
         "from": "Henry",
         "to": "MJ",
