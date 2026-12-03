@@ -723,6 +723,33 @@
                 state.music.songs = (state.music.songs || []).map(function (s) {
                     return { title: s.title || '', artist: s.artist || '', cover: s.cover || '', audio: s.audio || '' };
                 });
+                // Milestones
+                state.milestones = state.milestones || { title: 'Our Milestones', subtitle: 'Counting down to our special moments', items: [] };
+                state.milestones.items = (state.milestones.items || []).map(function (m) {
+                    return {
+                        id: m.id || '',
+                        title: m.title || '',
+                        date: m.date || '',
+                        type: m.type || 'custom',
+                        recurring: !!m.recurring,
+                        image: m.image || '',
+                        note: m.note || ''
+                    };
+                });
+                // Future Letters
+                state.futureLetters = state.futureLetters || { title: 'Letters to the Future', subtitle: 'Sealed with love, opened when the time is right', hint: 'Tap a sealed envelope to open \uD83D\uDCCC', openLabel: 'Open the letter', closeLabel: 'Close letter \u2715', letters: [] };
+                state.futureLetters.letters = (state.futureLetters.letters || []).map(function (l) {
+                    return {
+                        id: l.id || '',
+                        from: l.from || '',
+                        to: l.to || '',
+                        unlockDate: l.unlockDate || '',
+                        unlockCondition: l.unlockCondition || 'date',
+                        title: l.title || '',
+                        content: l.content || '',
+                        isRead: !!l.isRead
+                    };
+                });
                 // Timeline floaters (image-based, drifting)
                 state.floaters = state.floaters || [];
                 state.floaterDir = state.floaterDir || 'images';
@@ -895,6 +922,78 @@
                     ])
                 ]);
             }
+            function milestoneCard(list, m, i) {
+                var photo = m.image
+                    ? h('img', { class: 'thumb', alt: '', src: previewSrc(m.image) })
+                    : h('div', { class: 'thumb thumb--empty', text: 'No photo' });
+                var typeSelect = h('select', { 'aria-label': 'Milestone type' });
+                ['anniversary', 'birthday', 'custom'].forEach(function (t) {
+                    var opt = h('option', { value: t }, t.charAt(0).toUpperCase() + t.slice(1));
+                    if (t === m.type) opt.selected = true;
+                    typeSelect.appendChild(opt);
+                });
+                typeSelect.addEventListener('change', function () { m.type = typeSelect.value; markDirty(); });
+                var recurCb = h('input', { type: 'checkbox' });
+                recurCb.checked = !!m.recurring;
+                recurCb.addEventListener('change', function () { m.recurring = recurCb.checked; markDirty(); });
+                return h('div', { class: 'card item' }, [
+                    h('div', null, [photo]),
+                    h('div', null, [
+                        field('ID (auto-generated if empty)', m.id, bind(m, 'id')),
+                        field('Title', m.title, bind(m, 'title')),
+                        field('Date (YYYY-MM-DD)', m.date, bind(m, 'date')),
+                        h('div', { class: 'row' }, [
+                            h('div', null, [h('label', { text: 'Type' }), typeSelect]),
+                            h('div', null, [h('label', { class: 'remember' }), recurCb, 'Recurring (yearly)'])
+                        ]),
+                        field('Photo description (alt text, optional)', m.image ? 'Has image' : 'No image', function () {}, 1),
+                        h('div', { class: 'actions' }, [
+                            fileButton(m.image ? 'Replace photo' : 'Add photo', false, function (files) {
+                                stageImage(files[0]).then(function (path) {
+                                    m.image = path;
+                                    markDirty();
+                                    rerender();
+                                }).catch(showError);
+                            }),
+                            h('button', { type: 'button', class: 'btn btn--danger', text: 'Delete', onclick: function () { removeItem(list, i); } })
+                        ]),
+                        field('Note', m.note, bind(m, 'note'), 2)
+                    ])
+                ]);
+            }
+
+            function futureLetterCard(list, l, i) {
+                var condSelect = h('select', { 'aria-label': 'Unlock condition' });
+                [['date', 'Unlock on date'], ['manual', 'Unlock manually (tap to open)']].forEach(function (c) {
+                    var opt = h('option', { value: c[0] }, c[1]);
+                    if (c[0] === l.unlockCondition) opt.selected = true;
+                    condSelect.appendChild(opt);
+                });
+                condSelect.addEventListener('change', function () { l.unlockCondition = condSelect.value; markDirty(); });
+                var readCb = h('input', { type: 'checkbox' });
+                readCb.checked = !!l.isRead;
+                readCb.addEventListener('change', function () { l.isRead = readCb.checked; markDirty(); });
+                return h('div', { class: 'card item' }, [
+                    h('div', { class: 'thumb thumb--empty', text: '\uD83D\uDCCC', style: 'font-size: 48px; display: grid; place-items: center;' }),
+                    h('div', null, [
+                        field('ID (auto-generated if empty)', l.id, bind(l, 'id')),
+                        field('From', l.from, bind(l, 'from')),
+                        field('To', l.to, bind(l, 'to')),
+                        h('div', { class: 'row' }, [
+                            h('div', null, [h('label', { text: 'Unlock condition' }), condSelect]),
+                            h('div', null, [h('label', { class: 'remember' }), readCb, 'Already read (source of truth)'])
+                        ]),
+                        field('Unlock date (YYYY-MM-DD, for date condition)', l.unlockDate, bind(l, 'unlockDate')),
+                        field('Title', l.title, bind(l, 'title')),
+                        field('Letter content', l.content, bind(l, 'content'), 4),
+                        h('div', { class: 'actions' }, [
+                            moveBtn(list, i, -1),
+                            moveBtn(list, i, 1),
+                            h('button', { type: 'button', class: 'btn btn--danger', text: 'Delete', onclick: function () { removeItem(list, i); } })
+                        ])
+                    ])
+                ]);
+            }
 
             /* ---------- Music: iTunes Search API (free, no key, 30-second previews) ---------- */
             function stopPreview() {
@@ -1008,7 +1107,7 @@
             }
 
             function renderEditor() {
-                var t = state.timeline, g = state.gallery, j = state.jar, l = state.letter, gr = state.greetings, m = state.music;
+                var t = state.timeline, g = state.gallery, j = state.jar, l = state.letter, gr = state.greetings, m = state.music, ms = state.milestones, fl = state.futureLetters;
                 var root = h('div');
 
                 root.appendChild(h('div', { class: 'top' }, [
@@ -1160,6 +1259,45 @@
                     type: 'button', class: 'btn', text: '+ Add note',
                     onclick: function () {
                         j.notes.push({ text: '', nsfw: false });
+                        markDirty();
+                        rerender();
+                    }
+                }));
+
+                /* Milestones */
+                var ms = state.milestones;
+                root.appendChild(h('h2', { text: 'Milestones' }));
+                root.appendChild(h('p', { class: 'hint', text: 'Countdown cards for anniversaries, birthdays, and special events. Recurring items auto-advance each year.' }));
+                root.appendChild(h('div', { class: 'card' }, [
+                    field('Section title', ms.title, bind(ms, 'title')),
+                    field('Subtitle', ms.subtitle, bind(ms, 'subtitle'))
+                ]));
+                ms.items.forEach(function (m, i) { root.appendChild(milestoneCard(ms.items, m, i)); });
+                root.appendChild(h('button', {
+                    type: 'button', class: 'btn', text: '+ Add milestone',
+                    onclick: function () {
+                        ms.items.push({ id: '', title: '', date: '', type: 'custom', recurring: false, image: '', note: '' });
+                        markDirty();
+                        rerender();
+                    }
+                }));
+
+                /* Future Letters */
+                var fl = state.futureLetters;
+                root.appendChild(h('h2', { text: 'Future Letters' }));
+                root.appendChild(h('p', { class: 'hint', text: 'Time-capsule letters that unlock on a date or when manually opened. Read state is stored in content.json.' }));
+                root.appendChild(h('div', { class: 'card' }, [
+                    field('Section title', fl.title, bind(fl, 'title')),
+                    field('Subtitle', fl.subtitle, bind(fl, 'subtitle')),
+                    field('Hint', fl.hint, bind(fl, 'hint')),
+                    field('Open label', fl.openLabel, bind(fl, 'openLabel')),
+                    field('Close label', fl.closeLabel, bind(fl, 'closeLabel'))
+                ]));
+                fl.letters.forEach(function (l, i) { root.appendChild(futureLetterCard(fl.letters, l, i)); });
+                root.appendChild(h('button', {
+                    type: 'button', class: 'btn', text: '+ Add letter',
+                    onclick: function () {
+                        fl.letters.push({ id: '', from: '', to: '', unlockDate: '', unlockCondition: 'date', title: '', content: '', isRead: false });
                         markDirty();
                         rerender();
                     }

@@ -350,6 +350,16 @@
       "text": "#2d1423",
       "muted": "#880e4f"
     },
+    "milestones": {
+      "bg": "linear-gradient(135deg, #fff0f6 0%, #ffeef5 50%, #ffdce8 100%)",
+      "text": "#2d1423",
+      "muted": "#880e4f"
+    },
+    "future-letters": {
+      "bg": "linear-gradient(135deg, #fce4ec 0%, #f8bbd0 50%, #f48fb1 100%)",
+      "text": "#2d1423",
+      "muted": "#880e4f"
+    },
     "last": {
       "bg": "linear-gradient(135deg, #fce4ec 0%, #f8bbd0 50%, #f48fb1 100%)",
       "text": "#2d1423",
@@ -381,6 +391,16 @@
       "bg": "linear-gradient(135deg, #3d1a2e 0%, #4a1f36 50%, #5a2a42 100%)",
       "text": "#f5e6f0",
       "muted": "#d4b8c8"
+    },
+    "milestones": {
+      "bg": "linear-gradient(135deg, #1a0a14 0%, #2d1423 50%, #3d1a2e 100%)",
+      "text": "#f5e6f0",
+      "muted": "#d4b8c8"
+    },
+    "future-letters": {
+      "bg": "linear-gradient(135deg, #4a1f36 0%, #5a2a42 50%, #6a2a42 100%)",
+      "text": "#f5e6f0",
+      "muted": "#e8a5c8"
     },
     "last": {
       "bg": "linear-gradient(135deg, #4a1f36 0%, #5a2a42 50%, #6a2a42 100%)",
@@ -611,6 +631,113 @@
   },
   "pinboard": {
     "photos": []
+  },
+  "milestones": {
+    "title": "Our Milestones",
+    "subtitle": "Counting down to our special moments",
+    "items": [
+      {
+        "id": "anniversary-2026",
+        "title": "3rd Anniversary",
+        "date": "2026-02-20",
+        "type": "anniversary",
+        "recurring": true,
+        "image": "images/image23.jpg",
+        "note": "Three years of us 💕"
+      },
+      {
+        "id": "mj-birthday",
+        "title": "MJ's Birthday",
+        "date": "2026-07-15",
+        "type": "birthday",
+        "recurring": true,
+        "image": "images/image5.jpg",
+        "note": "Celebrating you!"
+      },
+      {
+        "id": "henry-birthday",
+        "title": "Henry's Birthday",
+        "date": "2026-11-03",
+        "type": "birthday",
+        "recurring": true,
+        "image": "images/image9.jpg",
+        "note": "My favorite person's day 🎂"
+      },
+      {
+        "id": "trip-japan",
+        "title": "Japan Trip",
+        "date": "2026-10-01",
+        "type": "custom",
+        "recurring": false,
+        "image": "images/image8.jpg",
+        "note": "Our first big adventure together ✈️"
+      },
+      {
+        "id": "days-1000",
+        "title": "1000 Days Together",
+        "date": "2025-11-17",
+        "type": "custom",
+        "recurring": false,
+        "image": "images/image23.jpg",
+        "note": "A thousand days of love 💯"
+      }
+    ]
+  },
+  "futureLetters": {
+    "title": "Letters to the Future",
+    "subtitle": "Sealed with love, opened when the time is right",
+    "hint": "Tap a sealed envelope to open 💌",
+    "openLabel": "Open the letter",
+    "closeLabel": "Close letter ✕",
+    "letters": [
+      {
+        "id": "letter-anniversary-2026",
+        "from": "Henry",
+        "to": "MJ",
+        "unlockDate": "2026-02-20",
+        "unlockCondition": "date",
+        "title": "Our 3rd Anniversary",
+        "content": "Three years ago today, I asked you to be mine. Best decision ever. Here's to forever 💕",
+        "isRead": false
+      },
+      {
+        "id": "letter-anniversary-2027",
+        "from": "Henry",
+        "to": "MJ",
+        "unlockDate": "2027-02-20",
+        "unlockCondition": "date",
+        "title": "Our 4th Anniversary",
+        "content": "Four years and counting... Every day with you is a gift I never stop unwrapping.",
+        "isRead": false
+      },
+      {
+        "id": "letter-when-you-miss-me",
+        "from": "Henry",
+        "to": "MJ",
+        "unlockCondition": "manual",
+        "title": "Open When You Miss Me",
+        "content": "If you're reading this, you're missing me. Know that I miss you more. Distance means nothing when someone means everything. Come back to me soon 💌",
+        "isRead": false
+      },
+      {
+        "id": "letter-after-a-fight",
+        "from": "Henry",
+        "to": "MJ",
+        "unlockCondition": "manual",
+        "title": "Open After We Fight",
+        "content": "We're okay. We're always okay. I love you more than this moment. Let's hug it out 🤗",
+        "isRead": false
+      },
+      {
+        "id": "letter-just-because",
+        "from": "Henry",
+        "to": "MJ",
+        "unlockCondition": "manual",
+        "title": "Open Just Because",
+        "content": "No occasion needed. Just wanted you to know you're my favorite person. Forever yours ❤️",
+        "isRead": false
+      }
+    ]
   },
   "floaterDir": "images",
   "floaterOpacity": 0.9,

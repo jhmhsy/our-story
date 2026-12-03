@@ -2,8 +2,8 @@
     'use strict';
 
     var CONTENT_URL = 'data/content.json';
-    var DEPENDENTS = ['js/greetings.js', 'js/timeline.js', 'js/gallery.js', 'js/pinboard.js', 'js/jar.js', 'js/music.js', 'js/letter.js', 'js/ascii-art.js', 'js/anniversary.js', 'js/cursor.js',  'js/timeline-floaters.js'];
-    var SECTION_IDS = ['greetings', 'story', 'gallery', 'jar', 'music', 'last'];
+    var DEPENDENTS = ['js/greetings.js', 'js/timeline.js', 'js/gallery.js', 'js/pinboard.js', 'js/jar.js', 'js/music.js', 'js/milestone1.js', 'js/milestone2.js', 'js/future-letters.js', 'js/letter.js', 'js/ascii-art.js', 'js/anniversary.js', 'js/cursor.js',  'js/timeline-floaters.js'];
+    var SECTION_IDS = ['greetings', 'story', 'gallery', 'jar', 'music', 'milestones', 'future-letters', 'last'];
 
     // WCAG Contrast thresholds
     var CONTRAST_BODY = 4.5;   // 4.5:1 for body text

@@ -454,7 +454,139 @@
         }
     }
 
-    window.__anniversaryClockDestroy = destroy;
+    /* ==========================================================================
+   SHARED FLIP-CLOCK FACTORY (non-breaking, for milestones)
+   ========================================================================== */
+function createFlipClockUnit(key, label) {
+    var wrapper = document.createElement('div');
+    wrapper.className = 'ac-digit';
+    wrapper.setAttribute('data-unit', key);
+
+    var card = document.createElement('div');
+    card.className = 'ac-card';
+
+    var staticTop = createHalf('top', false);
+    var staticBottom = createHalf('bottom', false);
+    var flapTop = createHalf('top', true);
+    var flapBottom = createHalf('bottom', true);
+
+    card.appendChild(staticTop.el);
+    card.appendChild(staticBottom.el);
+    card.appendChild(flapTop.el);
+    card.appendChild(flapBottom.el);
+
+    var labelEl = document.createElement('div');
+    labelEl.className = 'ac-label';
+    labelEl.textContent = label;
+
+    wrapper.appendChild(card);
+    wrapper.appendChild(labelEl);
+
+    return {
+        wrapper: wrapper,
+        card: card,
+        staticTop: staticTop.span,
+        staticBottom: staticBottom.span,
+        flapTop: flapTop.span,
+        flapBottom: flapBottom.span,
+        lastValue: -1,
+        shown: '00',
+        timer: 0
+    };
+}
+
+function updateFlipClockDigit(digit, newValue, prefersReducedMotion, FLIP_MS) {
+    clearTimeout(digit.timer);
+    digit.card.classList.remove('is-flipping');
+
+    if (prefersReducedMotion) {
+        digit.staticTop.textContent = newValue;
+        digit.staticBottom.textContent = newValue;
+        digit.flapTop.textContent = newValue;
+        digit.flapBottom.textContent = newValue;
+        digit.shown = newValue;
+        return;
+    }
+
+    var oldValue = digit.shown;
+    digit.staticTop.textContent = newValue;
+    digit.staticBottom.textContent = oldValue;
+    digit.flapTop.textContent = oldValue;
+    digit.flapBottom.textContent = newValue;
+
+    void digit.card.offsetWidth;
+    digit.card.classList.add('is-flipping');
+
+    digit.timer = setTimeout(function () {
+        digit.staticBottom.textContent = newValue;
+        digit.card.classList.remove('is-flipping');
+        digit.shown = newValue;
+    }, FLIP_MS);
+    digit.shown = newValue;
+}
+
+function setFlipClockDigitStatic(digit, value) {
+    digit.staticTop.textContent = value;
+    digit.staticBottom.textContent = value;
+    digit.flapTop.textContent = value;
+    digit.flapBottom.textContent = value;
+    digit.shown = value;
+}
+
+window.__createFlipClock = function (container, units, options) {
+    var opts = options || {};
+    var FLIP_MS = opts.flipMs || 600;
+    var prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var digitElements = {};
+    var lastSecond = -1;
+
+    var timerRow = document.createElement('div');
+    timerRow.className = 'ac-timer-row';
+    container.appendChild(timerRow);
+
+    units.forEach(function (unit) {
+        var digit = createFlipClockUnit(unit.key, unit.label);
+        digitElements[unit.key] = digit;
+        timerRow.appendChild(digit.wrapper);
+    });
+
+    function formatNumber(value) {
+        return String(value).padStart(2, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function tick(getTimeFn) {
+        var time = getTimeFn();
+        var currentSecond = time.seconds || 0;
+
+        if (currentSecond === lastSecond) return;
+        lastSecond = currentSecond;
+
+        units.forEach(function (unit) {
+            var digit = digitElements[unit.key];
+            var value = time[unit.key];
+            if (!digit || value === digit.lastValue) return;
+
+            var text = formatNumber(value);
+            var first = digit.lastValue === -1;
+            digit.lastValue = value;
+
+            var commas = (text.match(/,/g) || []).length;
+            var digits = text.length - commas;
+            digit.card.style.setProperty('--ac-n', Math.max(2, digits + commas * 0.5));
+
+            if (first) setFlipClockDigitStatic(digit, text);
+            else updateFlipClockDigit(digit, text, prefersReducedMotion, FLIP_MS);
+        });
+    }
+
+    function destroy() {
+        Object.keys(digitElements).forEach(function (k) { clearTimeout(digitElements[k].timer); });
+    }
+
+    return { tick: tick, destroy: destroy, timerRow: timerRow, digitElements: digitElements };
+};
+
+window.__anniversaryClockDestroy = destroy;
 
     // ==========================================================================
     // START
