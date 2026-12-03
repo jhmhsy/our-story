@@ -1,15 +1,15 @@
 {
   "greetings": {
     "subtitle": "",
-    "typingSpeed": 50,
+    "typingSpeed": 150,
     "startDelay": 600,
     "holdDelay": 2200,
     "messages": [
       {
-        "text": "Hi baby 💞\nMy handsome boy 🍀\nMy honeybunch 💕\nI love youuuu 🎈"
+        "text": "Hi baby 💞\nMy honeybunch sugarplum 🧁\nPumpy-umpy umpkin 🎃\nI love youuuu 🎈"
       },
       {
-        "text": "Sending hugs & kisses \nPlus points na me? mwheheh ❤️\n- From your lablab ❤️😘"
+        "text": "Sending hugs & kisses \nPlus points na me? mwheheh ❤️\n- Your baby ❤️😘"
       }
     ]
   },
@@ -615,10 +615,43 @@
   "floaterDir": "images",
   "floaterOpacity": 0.9,
   "floaters": [
-    { "src": "cat1.png", "size": 400 },
-    { "src": "cat2.png", "size": 400 },
-    { "src": "elphaba_hat.png", "size": 400 },
-    { "src": "glinda_wand.png", "size": 400 },
-    { "src": "wanda_crown.png", "size": 400 }
-  ]
+    {
+      "src": "cat1.png",
+      "size": 400,
+      "hidden": false
+    },
+    {
+      "src": "cat2.png",
+      "size": 400,
+      "hidden": false
+    },
+    {
+      "src": "elphaba_hat.png",
+      "size": 400,
+      "hidden": false
+    },
+    {
+      "src": "glinda_wand.png",
+      "size": 400,
+      "hidden": false
+    },
+    {
+      "src": "wanda_crown.png",
+      "size": 400,
+      "hidden": false
+    }
+  ],
+  "milestones": {
+    "title": "Our Milestones",
+    "subtitle": "Counting down to our special moments",
+    "items": []
+  },
+  "futureLetters": {
+    "title": "Letters to the Future",
+    "subtitle": "Sealed with love, opened when the time is right",
+    "hint": "Tap a sealed envelope to open 📌",
+    "openLabel": "Open the letter",
+    "closeLabel": "Close letter ✕",
+    "letters": []
+  }
 }
